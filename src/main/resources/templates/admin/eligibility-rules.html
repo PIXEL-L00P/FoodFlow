@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--/*
+  /admin/eligibility-rules: "Manage Eligibility Rules".
+  Left: what the current limits mean, as three plain sentences. Right: the form to change them.
+  The numbers come from EligibilityRuleService (the eligibility_rule table), the same place the code uses.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Eligibility rules')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('eligibility')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Eligibility rules')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Saved</div>
+        <div th:replace="~{auth/fragments :: formError}"></div>
+
+        <h1>Eligibility rules</h1>
+        <p class="muted">The system decides each new donation's status from the time left before it expires.
+           These two limits decide where the lines are.</p>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>How a donation is decided now</h3>
+                <ul class="rule-list">
+                    <li><span class="badge badge-danger">Not eligible</span>
+                        <span th:text="|Less than ${rules.minimumHours} hours left: refused, and the provider is told why.|">rule</span></li>
+                    <li><span class="badge badge-warning">Needs review</span>
+                        <span th:text="|${rules.minimumHours} to ${rules.reviewHours} hours left: an administrator checks it first.|">rule</span></li>
+                    <li><span class="badge badge-success">Available</span>
+                        <span th:text="|${rules.reviewHours} hours or more left: recipients can see and claim it at once.|">rule</span></li>
+                </ul>
+                <p class="hint" th:text="|Recipients only see donations with more than ${rules.minimumHours} hours left.|">hint</p>
+                <p class="small-text muted">
+                    Last changed by <strong th:text="${rules.updatedBy}">who</strong><span th:if="${rules.updatedAt != null}"
+                        th:text="|, ${rules.updatedAt}|">, when</span>.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Change the limits</h3>
+                <form method="post" th:action="@{/admin/eligibility-rules}" th:object="${form}" novalidate>
+                    <div th:replace="~{auth/fragments :: textField('minimumHours', 'Minimum hours before expiry',
+                        'Below this, a donation is not eligible (1 to 48).', 'number')}"></div>
+                    <div th:replace="~{auth/fragments :: textField('reviewHours', 'Review hours before expiry',
+                        'Below this (but above the minimum), an administrator reviews it. Must be more than the minimum.', 'number')}"></div>
+                    <p class="hint">New limits count for donations posted or put back on the list from now on.
+                       Donations that already have a status keep it.</p>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save rules</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

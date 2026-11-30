@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--/* /admin/disputes: open disputes (oldest first) and the last resolved ones. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Disputes')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('admin-disputes')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Disputes')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <h1>Disputes</h1>
+        <p class="muted">Problems the provider or the recipient reported about a claim. Read both sides and the claim
+           timeline, phone them if needed, then write your decision. You may add or remove one negative mark.</p>
+
+        <h2 class="section-title">Waiting for a decision</h2>
+        <div class="card" th:if="${#lists.isEmpty(open)}"><p class="muted">No open disputes.</p></div>
+        <div class="card table-card" th:unless="${#lists.isEmpty(open)}">
+            <table class="table">
+                <thead><tr><th>Dispute</th><th>Claim</th><th>Reported by</th><th>Reply</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${open}">
+                    <td><strong th:text="|#${d.disputeId}|">#1</strong><br><span class="muted small-text" th:text="${d.createdAt}">date</span></td>
+                    <td class="small-text" th:text="${d.claimLabel}">claim</td>
+                    <td class="small-text" th:text="|${d.reportedByName} (${d.reportedByRole})|">who</td>
+                    <td><span class="badge" th:classappend="${d.reply != null} ? 'badge-success'" th:text="${d.reply != null} ? 'Replied' : 'No reply yet'">reply</span></td>
+                    <td><a class="btn btn-primary" th:href="@{/admin/disputes/{id}(id=${d.disputeId})}">Open</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="section-title">Recently resolved</h2>
+        <div class="card" th:if="${#lists.isEmpty(resolved)}"><p class="muted">Nothing resolved yet.</p></div>
+        <div class="card table-card" th:unless="${#lists.isEmpty(resolved)}">
+            <table class="table">
+                <thead><tr><th>Dispute</th><th>Claim</th><th>Decision</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${resolved}">
+                    <td><strong th:text="|#${d.disputeId}|">#1</strong></td>
+                    <td class="small-text" th:text="${d.claimLabel}">claim</td>
+                    <td class="small-text" th:text="|${d.resolutionNotes} (${d.resolvedByName}, ${d.resolvedAt})|">notes</td>
+                    <td><a class="btn btn-outline" th:href="@{/admin/disputes/{id}(id=${d.disputeId})}">Open</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

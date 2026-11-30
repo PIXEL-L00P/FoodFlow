@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--/*
+  /admin/monitoring: the monitoring overview of donations and claims. What is happening NOW:
+  what needs attention, how many donations and claims are in each status, and the newest of each.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Monitoring')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('monitoring')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Monitoring')}"></header>
+    <main class="content">
+        <div class="page-heading">
+            <h1>Monitoring</h1>
+            <a class="btn btn-outline" th:href="@{/admin/reports}">System reports</a>
+        </div>
+        <p class="muted">What is happening on FoodFlow right now. Refresh the page to see the latest.</p>
+
+        <h2 class="section-title">Needs attention</h2>
+        <div class="grid grid-3">
+            <div class="card"><h3>Flagged donations</h3><div class="stat-number" th:text="${m.flaggedDonations}">0</div>
+                <a class="small-text" th:href="@{/admin/donations/flagged}">Review</a></div>
+            <div class="card"><h3>Open disputes</h3><div class="stat-number" th:text="${m.openDisputes}">0</div>
+                <a class="small-text" th:href="@{/admin/disputes}">Open</a></div>
+            <div class="card"><h3>Accounts waiting</h3><div class="stat-number" th:text="${m.flaggedAccounts}">0</div>
+                <a class="small-text" th:href="@{/admin/accounts/flagged}">Review</a></div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>Donations by status</h3>
+                <ul class="count-list">
+                    <li th:each="c : ${m.donationsByStatus}"><span th:text="${c.label}">Status</span><strong th:text="${c.count}">0</strong></li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Claims by status</h3>
+                <ul class="count-list">
+                    <li th:each="c : ${m.claimsByStatus}"><span th:text="${c.label}">Status</span><strong th:text="${c.count}">0</strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <h2 class="section-title">Newest donations</h2>
+        <div class="card" th:if="${#lists.isEmpty(m.recentDonations)}"><p class="muted">No donations yet.</p></div>
+        <div class="card table-card" th:unless="${#lists.isEmpty(m.recentDonations)}">
+            <table class="table">
+                <thead><tr><th>#</th><th>Food</th><th>Provider</th><th>Area</th><th>Status</th><th>Expires</th><th>Posted</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${m.recentDonations}">
+                    <td th:text="${d.donationId}">1</td>
+                    <td th:text="${d.foodName}">food</td>
+                    <td th:text="${d.providerName}">provider</td>
+                    <td th:text="${d.area}">area</td>
+                    <td><span class="badge" th:classappend="${d.status == 'AVAILABLE' or d.status == 'CLAIMED' or d.status == 'COMPLETED'} ? 'badge-success'
+                              : (${d.status == 'NEEDS_REVIEW'} ? 'badge-warning' : 'badge-danger')" th:text="${d.statusLabel}">status</span></td>
+                    <td class="small-text" th:text="${d.expiry}">expiry</td>
+                    <td class="small-text" th:text="${d.postedAt}">posted</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="section-title">Newest claims</h2>
+        <div class="card" th:if="${#lists.isEmpty(m.recentClaims)}"><p class="muted">No claims yet.</p></div>
+        <div class="card table-card" th:unless="${#lists.isEmpty(m.recentClaims)}">
+            <table class="table">
+                <thead><tr><th>#</th><th>Food</th><th>Recipient</th><th>Provider</th><th>Status</th><th>Pickup</th><th>Claimed</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${m.recentClaims}">
+                    <td th:text="${c.claimId}">1</td>
+                    <td th:text="${c.foodName}">food</td>
+                    <td th:text="${c.recipientName}">recipient</td>
+                    <td th:text="${c.providerName}">provider</td>
+                    <td><span class="badge" th:classappend="${c.status == 'COMPLETED' or c.status == 'APPROVED' or c.status == 'COLLECTED'} ? 'badge-success'
+                              : (${c.status == 'PENDING'} ? 'badge-warning' : 'badge-danger')" th:text="${c.statusLabel}">status</span></td>
+                    <td class="small-text" th:text="${c.pickupAt}">pickup</td>
+                    <td class="small-text" th:text="${c.claimedAt}">claimed</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

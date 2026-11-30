@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--/*
+  /register/provider and /register/recipient without ?type: the user picks their kind of account.
+  Each card is a plain link to the matching form, e.g. /register/provider?type=VOLUNTEER (no JavaScript).
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${heading})}"></head>
+<body>
+<div class="main main-plain">
+    <header th:replace="~{layout :: simpleHeader(true)}"></header>
+    <main class="content content-chooser">
+        <a class="back-link" th:href="@{/register}">&larr; Back to account types</a>
+        <h1 th:text="${heading}">Choose your type</h1>
+
+        <!--/* Each card is ONE link, so the whole card can be clicked or reached with the Tab key. */-->
+        <div class="type-grid">
+            <a class="card type-card" th:each="option : ${options}"
+               th:href="@{${baseUrl}(type=${option.value})}">
+                <h2 th:text="${option.label}">Type</h2>
+                <p class="muted" th:text="${option.needs}">What you provide</p>
+                <span th:unless="${option.automatic}" class="badge badge-warning">Admin review required</span>
+                <span class="type-go">Continue &rarr;</span>
+            </a>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

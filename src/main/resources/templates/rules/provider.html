@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--/*
+  /rules/provider: the rules for food providers (public; linked from the register form and the sidebar).
+  Every number comes from "r" (RulesNumbers = EligibilityRuleService + PlatformRules), so this page always
+  matches what the system really does. Plain sentences, no legal language.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Rules for food providers')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('rules')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Platform rules')}"></header>
+    <main class="content rules-page">
+        <a class="back-link" th:href="@{/rules}">&larr; Platform rules</a>
+        <h1>Rules for food providers</h1>
+        <p class="muted">Thank you for sharing your surplus food. These rules make sure it reaches people safely and on time.</p>
+
+        <div class="rules-layout">
+        <!--/* Plain links to the section ids below (the browser scrolls there itself). First in the HTML, so on
+               phones it sits above the rules; CSS puts it on the right on wide screens. */-->
+        <nav class="card rules-toc">
+            <h3>On this page</h3>
+            <ul>
+                <li><a href="#donations">Posting a donation</a></li>
+                <li><a href="#claims">Claims</a></li>
+                <li><a href="#pickup">Pickup and certificate</a></li>
+                <li><a href="#marks">Negative marks</a></li>
+                <li><a href="#problems">Problems and your account</a></li>
+            </ul>
+        </nav>
+        <div class="rules-text">
+
+        <section class="card" id="donations">
+            <h3>1. Posting a donation</h3>
+            <ul>
+                <li>Give the food's expiry time and a pickup window (from / until). The window must end before the food expires.</li>
+                <li>The system decides the status from the time left before expiry:
+                    <ul>
+                        <li th:text="|${r.reviewHours} hours or more: available, recipients can claim it at once.|">rule</li>
+                        <li th:text="|${r.minimumHours} to ${r.reviewHours} hours: an administrator checks it first.|">rule</li>
+                        <li th:text="|Less than ${r.minimumHours} hours: not eligible. It is kept as a record and can't be edited.|">rule</li>
+                    </ul></li>
+                <li>You can edit or cancel a donation until a recipient claims it.</li>
+                <li>Food nobody claims before its expiry time becomes "Expired" automatically.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="claims">
+            <h3>2. Claims</h3>
+            <ul>
+                <li>A recipient always claims the whole donation, and only one claim can wait at a time.</li>
+                <li th:text="|Please answer a claim within ${r.providerAnswerHours} hour, or before the chosen pickup time if that comes first. Otherwise it is cancelled automatically.|">rule</li>
+                <li>A recipient may ask for a time outside your window only for an urgent reason. Urgent requests are highlighted; you may approve or reject them.</li>
+                <li>After you approve a claim, you and the recipient can see each other's phone number.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="pickup">
+            <h3>3. Pickup and certificate</h3>
+            <ul>
+                <li th:text="|Both you and the recipient confirm the pickup. The button works from the scheduled pickup time until ${r.confirmationHours} hours after it.|">rule</li>
+                <li>When the claim is completed, you receive a certificate automatically ("My certificates").</li>
+            </ul>
+        </section>
+
+        <section class="card" id="marks">
+            <h3>4. Negative marks</h3>
+            <p class="muted" th:text="|Everything is counted over the last ${r.windowDays} days. Each mark is one whole mark (−1). You can always see your counters on My profile.|">window</p>
+            <table class="table rules-table">
+                <thead><tr><th>What happened</th><th>Negative mark</th></tr></thead>
+                <tbody>
+                <tr><td>A claim you didn't answer in time</td>
+                    <td th:text="|The first ${r.freeUnanswered} are free; from the ${r.fromThe(r.freeUnanswered)} on, −1 each|">rule</td></tr>
+                <tr><td>Cancelling after you approved a claim</td>
+                    <td>−1 every time</td></tr>
+                <tr><td>You didn't confirm a pickup (whether or not the recipient did)</td>
+                    <td th:text="|The first ${r.freeMissedConfirmations} are free; from the ${r.fromThe(r.freeMissedConfirmations)} on, −1 each|">rule</td></tr>
+                </tbody>
+            </table>
+            <p class="hint">An administrator may also add or remove a mark, always with a written reason you can read in
+               your notifications (for example after a dispute).</p>
+        </section>
+
+        <section class="card" id="problems">
+            <h3>5. Problems and your account</h3>
+            <ul>
+                <li>If something goes wrong with a claim, either side can report a dispute. An administrator reads both sides and decides.</li>
+                <li>An administrator can suspend an account that breaks these rules. You will always see the reason.</li>
+                <li>Every active account has a public profile that logged-in users open by clicking its name: name, category, member since, activity, completed donations or pickups, penalized missed pickup confirmations and ratings. Your phone and email appear there only if you choose so on My profile.</li>
+                <li>After a completed claim, you and the other side can rate each other once (1 to 5 stars). A rating can't be changed.</li>
+            </ul>
+        </section>
+        </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

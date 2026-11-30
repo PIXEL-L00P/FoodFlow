@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!--/* Shown automatically for an address that doesn't exist (HTTP 404), instead of Spring's plain error page. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Page not found')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('none')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Page not found')}"></header>
+    <main class="content">
+        <div class="form-card card">
+            <span class="badge">404</span>
+            <h1>This page doesn't exist</h1>
+            <p class="muted">The address may be mistyped, or this page has not been built yet.</p>
+            <div class="form-actions">
+                <a class="btn btn-primary" th:href="@{/}">Back to home</a>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!--/*
+  /admin/accounts/flagged/{id}: one flagged account, everything the administrator needs to decide,
+  and the Approve / Reject form. Only administrators reach this page (AccessInterceptor: /admin/**),
+  which is why the NID number may be shown here and nowhere else.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Review account')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('flagged')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Review account')}"></header>
+    <main class="content" th:with="a=${account}">
+        <a class="back-link" th:href="@{/admin/accounts/flagged}">&larr; Back to flagged accounts</a>
+        <h1 th:text="${a.name}">Name</h1>
+        <p><span class="badge badge-warning">Pending review</span>
+           <span class="muted" th:text="|${a.roleLabel} · ${a.typeLabel} · registered ${a.registeredAt}|">info</span></p>
+        <div class="alert alert-info" th:text="|Flagged because: ${a.reason}|">reason</div>
+
+        <div class="grid grid-2">
+            <!--/* Left: what the user entered */-->
+            <div class="card">
+                <h3>Account details</h3>
+                <dl class="details">
+                    <dt>Contact person</dt><dd th:text="${a.contactName}">name</dd>
+                    <dt>Email</dt><dd th:text="${a.email}">email</dd>
+                    <dt>Phone</dt><dd th:text="${a.phone}">phone</dd>
+                    <dt>Address</dt><dd th:text="${a.address}">address</dd>
+                    <dt th:text="${a.numberLabel}">Number</dt>
+                    <dd th:text="${a.number} ?: 'Not given'">number</dd>
+                </dl>
+
+                <th:block th:if="${a.nidNumber != null}">
+                    <h3 class="form-section">Volunteer verification</h3>
+                    <dl class="details">
+                        <dt>NID number</dt><dd><strong th:text="${a.nidNumber}">nid</strong>
+                            <span class="hint">Format checked only. Visible to administrators only.</span></dd>
+                        <dt>Reference</dt><dd th:text="${a.referenceName}">ref</dd>
+                        <dt>Reference phone</dt><dd th:text="${a.referencePhone}">phone</dd>
+                    </dl>
+                </th:block>
+
+                <th:block th:if="${a.eventName != null}">
+                    <h3 class="form-section">Event</h3>
+                    <dl class="details">
+                        <dt>Event</dt><dd th:text="${a.eventName}">event</dd>
+                        <dt>Date</dt><dd th:text="${a.eventDate}">date</dd>
+                        <dt>Venue</dt><dd th:text="${a.eventVenue}">venue</dd>
+                    </dl>
+                </th:block>
+
+                <th:block th:if="${a.note != null}">
+                    <h3 class="form-section">In their own words</h3>
+                    <p class="note-box" th:text="${a.note}">note</p>
+                </th:block>
+            </div>
+
+            <!--/* Right: how to check it, and the decision */-->
+            <div>
+                <div class="card">
+                    <h3>Check it</h3>
+                    <p th:if="${a.hasDocument}">
+                        <!--/* target="_blank" opens a new tab: plain HTML, no JavaScript. */-->
+                        <a class="btn btn-outline" target="_blank"
+                           th:href="@{/admin/accounts/{id}/document(id=${a.userId})}">Open uploaded document</a>
+                        <span class="hint" th:text="${a.documentName}">file.pdf</span></p>
+                    <p th:unless="${a.hasDocument}" class="muted">No document was uploaded.</p>
+
+                    <ul class="check-list small-text">
+                        <li th:if="${a.nidNumber != null}">Call the reference and confirm the volunteer work.</li>
+                        <li th:if="${a.eventName != null}">Check that the document matches the event name, date and venue.</li>
+                        <li th:if="${a.roleLabel == 'Food provider'}">Trade licenses can be checked on the official
+                            <a href="https://www.etradelicense.gov.bd/ULicVerify.aspx?lang=en" target="_blank" rel="noopener">E-Trade License verification page</a>.</li>
+                        <li th:if="${a.roleLabel == 'Recipient' and a.typeName != 'VOLUNTEER'}">NGO registrations: the
+                            <a href="http://www.ngoab.gov.bd/" target="_blank" rel="noopener">NGO Affairs Bureau website</a> (if available).</li>
+                        <li>You can call the account holder on the phone number above.</li>
+                    </ul>
+                </div>
+
+                <div class="card decision-card">
+                    <h3>Decision</h3>
+                    <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+                    <form method="post" th:action="@{/admin/accounts/flagged/{id}(id=${a.userId})}">
+                        <div class="form-group">
+                            <label for="decision">Approve or reject</label>
+                            <select id="decision" name="decision">
+                                <option value="">Choose...</option>
+                                <option value="APPROVE" th:selected="${chosenDecision != null and chosenDecision.name() == 'APPROVE'}">Approve: the account becomes active</option>
+                                <option value="REJECT" th:selected="${chosenDecision != null and chosenDecision.name() == 'REJECT'}">Reject: the account cannot log in</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reason">Reason <span class="optional">(required when rejecting)</span></label>
+                            <textarea id="reason" name="reason" rows="3" th:text="${typedReason}"></textarea>
+                            <div class="hint">A rejected user sees this reason when trying to log in.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save decision</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

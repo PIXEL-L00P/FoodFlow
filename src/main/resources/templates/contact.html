@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--/* /contact: how to reach the FoodFlow administrators (public, so suspended or rejected users can read it too). */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Contact us')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('contact')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Contact us')}"></header>
+    <main class="content">
+        <h1>Contact FoodFlow</h1>
+        <p class="muted">Questions about your account or a decision? The FoodFlow administrator team reads every message.</p>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>Email the FoodFlow administrators</h3>
+                <p th:if="${contactEmail != null}">
+                    <a class="contact-email" th:href="|mailto:${contactEmail}|" th:text="${contactEmail}">support@example.com</a>
+                </p>
+                <p class="hint" th:if="${contactEmail == null}">The contact email address is not set up on this server yet.</p>
+                <p class="small-text muted">Please include:</p>
+                <ul class="small-text">
+                    <li>the email address of your FoodFlow account</li>
+                    <li>whether you are a food provider or a recipient organization</li>
+                    <li>the donation or claim number, if it is about one</li>
+                    <li>what happened, in a few sentences</li>
+                </ul>
+                <p class="hint">For your safety, never send your password. FoodFlow will never ask for it.</p>
+            </div>
+
+            <div class="card">
+                <h3>Before you write</h3>
+                <ul class="small-text contact-list">
+                    <li><strong>A problem with one claim</strong> (for example the food was not picked up)?
+                        Log in and use <em>Report a problem</em> on the claim, or open
+                        <a th:href="@{/disputes}">My disputes</a>. Both sides and an administrator see it there.</li>
+                    <li><strong>Account waiting for review?</strong> An administrator checks it; you get a
+                        notification as soon as it is decided.</li>
+                    <li><strong>Account rejected or suspended?</strong> The reason is shown when you try to log in.
+                        If you think it is a mistake, email us and mention that reason.</li>
+                    <li><strong>How marks, deadlines and ratings work:</strong>
+                        <a th:href="@{/rules}">Platform rules</a>.</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

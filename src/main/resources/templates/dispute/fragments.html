@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--/*
+  Shared piece: the dispute itself (report, photo link, reply, decision). Used by the two sides' page AND the
+  admin's page, so both always show the same thing. Parameters: d = a DisputeView, photoUrl = where the photo is.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="story(d, photoUrl)" class="dispute-story">
+    <div class="card">
+        <span class="badge" th:classappend="${d.status == 'OPEN'} ? 'badge-warning' : 'badge-success'" th:text="${d.statusLabel}">Open</span>
+        <h3 class="card-title" th:text="|Dispute #${d.disputeId}|">Dispute</h3>
+        <p class="muted small-text" th:text="${d.claimLabel}">claim</p>
+        <div class="dispute-message">
+            <!--/* The name + "View profile ->" is one link to that side's public profile. */-->
+            <p class="small-text muted"><a th:replace="~{fragments/profile-link :: full(${d.reportedById}, ${d.reportedByName})}"></a>
+                <span th:text="|(${d.reportedByRole}) reported, ${d.createdAt}:|">reported</span></p>
+            <p class="note-box" th:text="${d.description}">description</p>
+            <a th:if="${d.hasPhoto}" class="btn btn-outline" th:href="${photoUrl}" target="_blank">Open the photo</a>
+        </div>
+        <div class="dispute-message">
+            <p class="small-text muted"><a th:replace="~{fragments/profile-link :: full(${d.otherId}, ${d.otherName})}"></a>
+                <span th:text="|(${d.otherRole}) replied${d.repliedAt != null ? ', ' + d.repliedAt : ''}:|">replied</span></p>
+            <p class="note-box" th:if="${d.reply != null}" th:text="${d.reply}">reply</p>
+            <p class="hint" th:if="${d.reply == null}">No reply yet.</p>
+        </div>
+        <div class="dispute-message" th:if="${d.resolutionNotes != null}">
+            <p class="small-text muted" th:text="|Decision by ${d.resolvedByName}, ${d.resolvedAt}:|">decision</p>
+            <p class="note-box" th:text="${d.resolutionNotes}">notes</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

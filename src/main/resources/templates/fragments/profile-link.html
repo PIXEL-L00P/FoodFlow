@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--/*
+  Links to a public profile (/profiles/{id}). Use these instead of writing the link
+  yourself, so every page links the same way.
+
+  1. Details and review pages (donation details, claims to review, claim page, disputes):
+       <a th:replace="~{fragments/profile-link :: full(${providerId}, ${providerName})}"></a>
+     = the name AND a small "View profile ->" label, as ONE link, so users see exactly where the click goes.
+  2. Crowded cards and tables (search results, admin lists):
+       <a th:replace="~{fragments/profile-link :: name(${providerId}, ${providerName})}"></a>
+     = just the underlined name.
+
+  Only ACTIVE providers and recipients have a profile; for anyone else the link opens "page not found".
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<a th:fragment="full(userId, name)" class="profile-link" th:href="@{/profiles/{id}(id=${userId})}">
+    <strong th:text="${name}">Name</strong>
+    <span class="profile-link-label">View profile &rarr;</span>
+</a>
+
+<a th:fragment="name(userId, name)" class="profile-name" th:href="@{/profiles/{id}(id=${userId})}"
+   th:text="${name}">Name</a>
+
+</body>
+</html>

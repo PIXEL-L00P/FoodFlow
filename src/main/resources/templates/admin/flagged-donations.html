@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--/*
+  /admin/donations/flagged: donations with little time left (NEEDS_REVIEW) that an administrator checks
+  before recipients can see them. Oldest first. Each card has its own decision form:
+  the same Approve / Reject dropdown as on "Flagged accounts" (reason required to reject).
+  tooLate = less than the minimum time is left now: approving is refused, so the page suggests rejecting.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Flagged donations')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('flagged-donations')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Flagged donations')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <h1>Flagged donations</h1>
+        <p class="muted">These donations expire soon, so the system asks an administrator to check them first.
+           Approve if the food is still fine to collect in time; reject (with a reason) if not.
+           Unchecked donations expire automatically at their expiry time.</p>
+
+        <div class="card" th:if="${#lists.isEmpty(donations)}"><p>No donation is waiting for review.</p></div>
+
+        <div class="grid grid-2" th:unless="${#lists.isEmpty(donations)}">
+            <div class="card" th:each="d : ${donations}" th:classappend="${d.tooLate} ? 'card-overdue'">
+                <span class="badge badge-warning">Needs review</span>
+                <span class="badge" th:classappend="${d.tooLate} ? 'badge-danger'" th:text="${d.timeLeft}">time left</span>
+                <h3 class="card-title" th:text="${d.foodName}">Food</h3>
+                <p class="muted" th:text="|${d.foodType} · ${d.quantity}|">Type · Quantity</p>
+                <dl class="details">
+                    <dt>Provider</dt>
+                    <dd><span th:text="|${d.providerName} (${d.providerType})|">Provider</span>
+                        <span class="badge" th:classappend="${d.activity.badgeClass}" th:text="${d.activity.label}">activity</span></dd>
+                    <dt>Area</dt><dd th:text="${d.area}">Area</dd>
+                    <dt>Pickup at</dt><dd th:text="${d.pickupLocation}">Address</dd>
+                    <dt>Pickup window</dt><dd th:text="${d.pickupWindow}">Window</dd>
+                    <dt>Expires</dt><dd th:text="${d.expiry}">Expiry</dd>
+                    <dt>Posted</dt><dd th:text="${d.postedAt}">Posted</dd>
+                    <th:block th:if="${d.packaging != null}"><dt>Packaging</dt><dd th:text="${d.packaging}">pack</dd></th:block>
+                    <th:block th:if="${d.handling != null}"><dt>Handling</dt><dd th:text="${d.handling}">handling</dd></th:block>
+                </dl>
+                <p class="hint" th:if="${d.tooLate}">Too little time is left now for recipients to collect it: please reject it.</p>
+
+                <form class="decision-form" method="post" th:action="@{/admin/donations/flagged/{id}(id=${d.donationId})}">
+                    <div class="form-group">
+                        <label th:for="|decision-${d.donationId}|">Approve or reject</label>
+                        <select th:id="|decision-${d.donationId}|" name="decision">
+                            <option value="">Choose...</option>
+                            <option value="APPROVE" th:disabled="${d.tooLate}">Approve: recipients can claim it</option>
+                            <option value="REJECT">Reject: it won't be offered</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label th:for="|reason-${d.donationId}|">Reason <span class="optional">(required when rejecting)</span></label>
+                        <input type="text" th:id="|reason-${d.donationId}|" name="reason" maxlength="400"
+                               placeholder="e.g. Not enough time to collect it safely">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save decision</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--/*
+  /notifications: the logged-in user's notifications, newest first. The SYSTEM creates them at key events
+  (NotificationService.notify). Unread ones have a highlighted edge and a "Mark as read" button.
+  Each button is a tiny POST form: no JavaScript.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Notifications')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('notifications')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Notifications')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <div class="page-heading">
+            <h1>Notifications</h1>
+            <form th:if="${unreadNotifications > 0}" method="post" th:action="@{/notifications/read-all}">
+                <button type="submit" class="btn btn-outline">Mark all as read</button>
+            </form>
+        </div>
+        <p class="muted">FoodFlow tells you here when something important happens: your account, donations, claims,
+           proofs and disputes.</p>
+
+        <div class="card" th:if="${#lists.isEmpty(notifications)}"><p class="muted">You have no notifications yet.</p></div>
+
+        <div class="notification-list" th:unless="${#lists.isEmpty(notifications)}">
+            <div class="card notification" th:each="n : ${notifications}" th:classappend="${n.unread} ? 'notification-unread'">
+                <div>
+                    <span th:if="${n.unread}" class="badge badge-success">New</span>
+                    <span class="muted small-text" th:text="${n.createdAt}">date</span>
+                    <p class="notification-text" th:text="${n.message}">message</p>
+                </div>
+                <form th:if="${n.unread}" method="post" th:action="@{/notifications/{id}/read(id=${n.notificationId})}">
+                    <button type="submit" class="btn btn-outline">Mark as read</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

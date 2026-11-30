@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!--/*
+  /register/provider?type=...: food provider registration. th:with="t=..." stores the chosen type's
+  name, and th:if blocks show only the sections that type needs (all decided on the server).
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Register as a food provider')}"></head>
+<body>
+<div class="main main-plain">
+    <header th:replace="~{layout :: simpleHeader(true)}"></header>
+    <main class="content" th:with="t=${form.providerType.name()}">
+        <div class="form-card register-card card">
+            <a class="back-link" th:href="@{/register/provider}">&larr; Back to provider types</a>
+            <h1>Register as a food provider</h1>
+            <p class="selected-type"><span class="muted">Provider type</span>
+                <strong th:text="${form.providerType.label}">Type</strong></p>
+
+            <p class="muted" th:if="${t == 'RESTAURANT_HOTEL_CAFE' or t == 'CATERING_SERVICE'}">
+                Your trade license number is checked automatically. With a valid number, your account is active immediately.</p>
+            <div class="alert alert-info" th:if="${t == 'EVENT_ORGANIZER'}">
+                With a valid license number your account is active immediately. Without one, an administrator checks
+                your event details first, so please <strong>register at least one day before your event</strong>.</div>
+            <p class="muted" th:if="${t == 'VOLUNTEER' or t == 'OTHER'}">
+                An administrator checks your details before you can log in.</p>
+
+            <div th:replace="~{auth/fragments :: formError}"></div>
+
+            <!--/* multipart/form-data: needed so the browser can send a file together with the text fields. */-->
+            <form method="post" th:action="@{/register/provider}" th:object="${form}"
+                  enctype="multipart/form-data" novalidate>
+                <input type="hidden" th:field="*{providerType}">
+
+                <h3 class="form-section">Your details</h3>
+                <th:block th:replace="~{auth/fragments :: accountFields}"></th:block>
+
+                <h3 class="form-section" th:text="${t == 'VOLUNTEER'} ? 'About you' : 'Business details'">Business details</h3>
+                <!--/* Name and license sit side by side when this type has a license box. */-->
+                <div th:classappend="${t == 'RESTAURANT_HOTEL_CAFE' or t == 'CATERING_SERVICE' or t == 'EVENT_ORGANIZER'} ? 'form-row'">
+                <div th:replace="~{auth/fragments :: textField('businessName',
+                        ${t == 'VOLUNTEER'} ? 'Your name or volunteer group name' : 'Business or organization name', null, 'text')}"></div>
+
+                <!--/* License: required for restaurants and caterers, optional for event organizers.
+                       th:if sits on a th:block AROUND th:replace because Thymeleaf runs th:replace before th:if
+                       on the same tag (the condition would be ignored). */-->
+                <th:block th:if="${t == 'RESTAURANT_HOTEL_CAFE' or t == 'CATERING_SERVICE'}">
+                    <div th:replace="~{auth/fragments :: textField('licenseNumber', 'Trade license number',
+                        '5 to 30 letters, digits, - or /. Example: TL-2024/0098', 'text')}"></div>
+                </th:block>
+                <th:block th:if="${t == 'EVENT_ORGANIZER'}">
+                    <div th:replace="~{auth/fragments :: textField('licenseNumber',
+                        'Trade license number <span class=&quot;optional&quot;>(if you have one)</span>',
+                        'Leave it empty if you organize a one-time event; then fill in the event details below.', 'text')}"></div>
+                </th:block>
+                </div>
+
+                <!--/* Event organizers without a license: event details + proof document. */-->
+                <th:block th:if="${t == 'EVENT_ORGANIZER'}">
+                    <h3 class="form-section">Event details <span class="optional">(only without a license)</span></h3>
+                    <div th:replace="~{auth/fragments :: textField('eventName', 'Event name', 'e.g. Wedding reception of A and B', 'text')}"></div>
+                    <div class="form-row">
+                        <div th:replace="~{auth/fragments :: textField('eventDate', 'Event date', null, 'date')}"></div>
+                        <div th:replace="~{auth/fragments :: textField('eventVenue', 'Venue', 'e.g. Lakeshore Hall, Gulshan', 'text')}"></div>
+                    </div>
+                    <div th:replace="~{auth/fragments :: documentField('Proof of the event',
+                        'A booking receipt, invitation or venue letter. PDF, JPG or PNG, at most 5 MB.')}"></div>
+                </th:block>
+
+                <!--/* Volunteers: NID + reference + what they do; document optional. */-->
+                <th:block th:if="${t == 'VOLUNTEER'}">
+                    <th:block th:replace="~{auth/fragments :: volunteerFields}"></th:block>
+                    <div th:replace="~{auth/fragments :: descriptionField('What do you do as a volunteer?',
+                        'e.g. I collect leftover food from weddings in Mirpur and deliver it to a shelter.')}"></div>
+                    <div th:replace="~{auth/fragments :: documentField(
+                        'Supporting document <span class=&quot;optional&quot;>(optional)</span>',
+                        'e.g. a letter from the NGO you volunteer with. PDF, JPG or PNG, at most 5 MB.')}"></div>
+                </th:block>
+
+                <!--/* Other: description + document, both required. */-->
+                <th:block th:if="${t == 'OTHER'}">
+                    <div th:replace="~{auth/fragments :: descriptionField('Describe what you do',
+                        'Who you are and where your surplus food comes from.')}"></div>
+                    <div th:replace="~{auth/fragments :: documentField('Supporting document',
+                        'Any document that supports your description. PDF, JPG or PNG, at most 5 MB.')}"></div>
+                </th:block>
+
+                <div th:replace="~{auth/fragments :: rulesAgreement(@{/rules/provider})}"></div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create account</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

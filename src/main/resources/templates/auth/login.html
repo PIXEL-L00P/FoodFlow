@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--/* /login: email + password. Errors from AuthService appear at the top. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Log in')}"></head>
+<body>
+<div class="main main-plain">
+    <header th:replace="~{layout :: simpleHeader(false)}"></header>
+    <main class="content">
+        <div class="form-card login-card card">
+            <h1>Log in to FoodFlow</h1>
+
+            <!--/* A one-time (flash) message from the page before. */-->
+            <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+            <div th:replace="~{auth/fragments :: formError}"></div>
+
+            <form method="post" th:action="@{/login}" th:object="${form}" novalidate>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'input-error'" autocomplete="email">
+                    <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password"
+                           th:classappend="${#fields.hasErrors('password')} ? 'input-error'">
+                    <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-wide">Log in</button>
+                </div>
+            </form>
+            <p class="muted form-footer">New to FoodFlow? <a th:href="@{/register}">Create an account</a></p>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--/*
+  /profile: "My profile" for every logged-in user. Left: facts the user can't change themselves
+  (email = login name, account type, license/registration number). Right: the edit form.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('My profile')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('profile')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('My profile')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Saved</div>
+        <div th:replace="~{auth/fragments :: formError}"></div>
+
+        <h1>My profile</h1>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>Account</h3>
+                <dl class="details">
+                    <dt>Email (login)</dt><dd th:text="${info.email}">email</dd>
+                    <!--/* Providers and recipients (they have an organization name) get two rows: role and the
+                           category chosen at registration. An administrator's one row says which kind of admin. */-->
+                    <th:block th:if="${info.organizationLabel != null}">
+                        <dt>Role</dt><dd th:text="${info.roleLabel}">Food provider</dd>
+                        <dt>Account category</dt><dd th:text="${info.typeLabel}">Volunteer</dd>
+                    </th:block>
+                    <th:block th:if="${info.organizationLabel == null}">
+                        <dt>Role</dt><dd th:text="${info.typeLabel}">Administrator</dd>
+                    </th:block>
+                    <dt>Status</dt><dd><span class="badge badge-success" th:text="${info.statusLabel}">Active</span></dd>
+                    <th:block th:if="${info.numberLabel != null}">
+                        <dt th:text="${info.numberLabel}">Number</dt><dd th:text="${info.number}">number</dd>
+                    </th:block>
+                    <dt>Member since</dt><dd th:text="${info.registeredAt}">date</dd>
+                    <dt>Last login</dt><dd><span th:text="${info.lastLogin}">date</span>
+                        <span class="badge" th:classappend="${info.activity.badgeClass}" th:text="${info.activity.label}">activity</span></dd>
+                </dl>
+                <p class="hint">Your email, account type and license or registration number are part of your verification.
+                   To correct them, please contact the FoodFlow administrators.</p>
+                <div class="form-actions">
+                    <a class="btn btn-outline" th:href="@{/change-password}">Change password</a>
+                    <!--/* Providers and recipients only (they have an organization name): see what others see. */-->
+                    <a class="btn btn-outline" th:if="${info.organizationLabel != null}"
+                       th:href="@{/profiles/{id}(id=${currentUser.userId})}">See your public profile</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Edit your details</h3>
+                <form method="post" th:action="@{/profile}" th:object="${form}" novalidate>
+                    <div th:if="${info.organizationLabel != null}">
+                        <div th:replace="~{auth/fragments :: textField('organizationName', ${info.organizationLabel}, null, 'text')}"></div>
+                    </div>
+                    <div th:replace="~{auth/fragments :: textField('fullName', 'Your full name', null, 'text')}"></div>
+                    <div th:replace="~{auth/fragments :: textField('phone', 'Phone',
+                        'Shared with the other side only after a claim is approved.', 'tel')}"></div>
+                    <div th:replace="~{auth/fragments :: textField('address', 'Address', null, 'text')}"></div>
+                    <!--/* Providers and recipients only: three separate choices, any mix (e.g. only the email). */-->
+                    <fieldset class="form-group contact-choice" th:if="${info.organizationLabel != null}">
+                        <legend>Show on my public profile</legend>
+                        <label class="agree-box"><input type="checkbox" th:field="*{showNameOnProfile}"><span>My full name</span></label>
+                        <label class="agree-box"><input type="checkbox" th:field="*{showPhoneOnProfile}"><span>My phone number</span></label>
+                        <label class="agree-box"><input type="checkbox" th:field="*{showEmailOnProfile}"><span>My email</span></label>
+                        <div class="hint">Not ticked: other users don't see it on your profile. The phone is still shared
+                            with the other side after a claim is approved.</div>
+                    </fieldset>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!--/* "My negative marks": providers and recipients only (marks = null for administrators).
+               Same fragment as the admin's marks page, so both always show the same counters. */-->
+        <div class="card profile-marks" th:if="${marks != null}">
+            <h3>My negative marks</h3>
+            <p class="muted">Marks come from repeated cancellations, missed confirmations or inspections and similar
+               events. The counters show how close you are, so nothing comes as a surprise.</p>
+            <div th:replace="~{fragments/marks :: counters(${marks})}"></div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

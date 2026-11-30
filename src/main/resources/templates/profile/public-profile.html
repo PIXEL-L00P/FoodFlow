@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--/*
+  /profiles/{id}: what other logged-in users see about a provider or recipient. "profile" is a PublicProfileView
+  (only safe facts; contact details only if the account chose to show them; never the address or NID).
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${profile.name})}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar(${profile.own} ? 'profile' : 'public-profile')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Public profile')}"></header>
+    <main class="content">
+        <div class="alert alert-info" th:if="${profile.own}">This is how other FoodFlow users see your account.
+            <a th:href="@{/profile}">Back to my profile</a></div>
+
+        <div class="card public-profile">
+            <span class="role-tag" th:text="|${profile.roleLabel} · ${profile.categoryLabel}|">Food provider · Volunteer</span>
+            <h1 th:text="${profile.name}">Name</h1>
+            <dl class="details">
+                <dt>Member since</dt><dd th:text="${profile.memberSince}">November 2026</dd>
+                <dt>Activity</dt><dd><span class="badge" th:classappend="${profile.activity.badgeClass}"
+                                           th:text="${profile.activity.label}">Active today</span></dd>
+                <th:block th:if="${profile.provider and !#lists.isEmpty(profile.areas)}">
+                    <dt>Areas</dt><dd th:text="${#strings.listJoin(profile.areas, ', ')}">Mohammadpur</dd>
+                </th:block>
+            </dl>
+
+            <!--/* Contact: each line only if the account ticked it on My profile; no section if none is ticked. */-->
+            <th:block th:if="${profile.contactName != null or profile.phone != null or profile.email != null}">
+                <h3 class="form-section">Contact</h3>
+                <dl class="details">
+                    <th:block th:if="${profile.contactName != null}"><dt>Name</dt><dd th:text="${profile.contactName}">name</dd></th:block>
+                    <th:block th:if="${profile.phone != null}"><dt>Phone</dt><dd th:text="${profile.phone}">phone</dd></th:block>
+                    <th:block th:if="${profile.email != null}"><dt>Email</dt><dd th:text="${profile.email}">email</dd></th:block>
+                </dl>
+            </th:block>
+
+            <h3 class="form-section">Activity on FoodFlow</h3>
+            <div class="profile-facts" th:if="${profile.provider}">
+                <div><strong th:text="${profile.donationsCompleted}">0</strong>Donations completed</div>
+                <div><strong th:text="${profile.certificates}">0</strong>Certificates earned</div>
+            </div>
+            <div class="profile-facts" th:unless="${profile.provider}">
+                <div><strong th:text="${profile.pickupsCompleted}">0</strong>Pickups completed</div>
+                <div><strong th:text="${profile.verifiedReports}">0</strong>Verified distribution reports</div>
+                <div><strong th:text="${profile.reputationScore}">0</strong>Reputation score</div>
+            </div>
+
+            <h3 class="form-section">Pickup reliability</h3>
+            <div class="marks-total">
+                <span class="stat-number" th:text="${profile.penalizedMissedConfirmations}">0</span>
+                <span class="muted">Penalized missed pickup confirmations · Last <span th:text="${profile.windowDays}">30</span> days</span>
+            </div>
+            <p class="hint">Only missed confirmations that cost a negative mark are shown here.</p>
+
+            <!--/* Ratings: the average and the number of ratings (RatingService). */-->
+            <h3 class="form-section">Ratings</h3>
+            <th:block th:with="s=${profile.ratings}">
+                <p class="muted" th:if="${s.count == 0}">No ratings yet.</p>
+                <div class="rating-average" th:if="${s.count > 0}">
+                    <span class="stat-number" th:text="|${s.averageText()}/5|">4.5/5</span>
+                    <span class="muted" th:text="${s.count == 1} ? '1 rating' : |${s.count} ratings|">2 ratings</span>
+                </div>
+            </th:block>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

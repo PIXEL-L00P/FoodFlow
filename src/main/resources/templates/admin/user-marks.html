@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!--/*
+  /admin/users/{id}/marks: one account's negative marks for an administrator.
+  Left: the total + counters (same fragment as My profile). Right: add / remove one mark (reason required).
+  Below: the record of every event (what happened, free or -1, which claim, which admin).
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Negative marks')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('users')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Negative marks')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <a class="back-link" th:href="@{/admin/users}">&larr; User accounts</a>
+        <h1 th:text="|Negative marks: ${summary.name}|">Negative marks</h1>
+        <p class="muted" th:text="${summary.roleLabel}">Role</p>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>Now</h3>
+                <div th:replace="~{fragments/marks :: counters(${summary})}"></div>
+            </div>
+            <div class="card">
+                <h3>Add or remove one mark</h3>
+                <p class="muted">For example a no-show decided in a dispute, or a mark given by mistake.
+                   The user sees your reason in their notifications. Claim and donation statuses are never changed here.</p>
+                <form method="post" th:action="@{/admin/users/{id}/marks(id=${userId})}">
+                    <div class="form-group">
+                        <label for="reason">Reason <span class="optional">(required)</span></label>
+                        <input type="text" id="reason" name="reason" maxlength="400" placeholder="e.g. No-show confirmed in dispute #4">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" name="action" value="add" class="btn btn-danger">Add a mark</button>
+                        <button type="submit" name="action" value="remove" class="btn btn-outline"
+                                th:disabled="${summary.marks == 0}">Remove a mark</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <h2 class="section-title">Record</h2>
+        <div class="card" th:if="${#lists.isEmpty(history)}"><p class="muted">Nothing recorded yet.</p></div>
+        <div class="card table-card" th:unless="${#lists.isEmpty(history)}">
+            <table class="table">
+                <thead><tr><th>When</th><th>What</th><th>Effect</th><th>Details</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${history}">
+                    <td class="small-text" th:text="${e.when}">date</td>
+                    <td th:text="${e.label}">what</td>
+                    <td><span class="badge" th:classappend="${e.markGiven} ? 'badge-danger' : 'badge-success'" th:text="${e.effect}">free</span></td>
+                    <td class="small-text">
+                        <span th:if="${e.claimId != null}" th:text="|Claim #${e.claimId}|">claim</span>
+                        <span th:if="${e.adminName != null}" th:text="|By ${e.adminName}: ${e.note}|">admin</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

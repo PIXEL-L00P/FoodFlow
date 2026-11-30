@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--/* /register/recipient?type=...: recipient registration; only the chosen type's sections are shown. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Register as a recipient')}"></head>
+<body>
+<div class="main main-plain">
+    <header th:replace="~{layout :: simpleHeader(true)}"></header>
+    <main class="content" th:with="t=${form.organizationType.name()}">
+        <div class="form-card register-card card">
+            <a class="back-link" th:href="@{/register/recipient}">&larr; Back to recipient types</a>
+            <h1>Register as a recipient</h1>
+            <p class="selected-type"><span class="muted">Recipient type</span>
+                <strong th:text="${form.organizationType.label}">Type</strong></p>
+
+            <p class="muted" th:if="${t == 'NGO'}">
+                Your registration number is checked automatically. With a valid number, your account is active immediately.</p>
+            <p class="muted" th:if="${t == 'COMMUNITY_ORGANIZATION' or t == 'OTHER'}">
+                With a valid registration number your account is active immediately. Without one, an administrator
+                checks your description and document first.</p>
+            <p class="muted" th:if="${t == 'VOLUNTEER'}">
+                An administrator checks your details before you can log in.</p>
+
+            <div th:replace="~{auth/fragments :: formError}"></div>
+
+            <form method="post" th:action="@{/register/recipient}" th:object="${form}"
+                  enctype="multipart/form-data" novalidate>
+                <input type="hidden" th:field="*{organizationType}">
+
+                <h3 class="form-section" th:text="${t == 'VOLUNTEER'} ? 'Your details' : 'Contact person'">Contact person</h3>
+                <th:block th:replace="~{auth/fragments :: accountFields}"></th:block>
+
+                <h3 class="form-section" th:text="${t == 'VOLUNTEER'} ? 'About you' : 'Organization details'">Organization details</h3>
+                <!--/* Name and registration number sit side by side when this type has a number box. */-->
+                <div th:classappend="${t != 'VOLUNTEER'} ? 'form-row'">
+                <div th:replace="~{auth/fragments :: textField('organizationName',
+                        ${t == 'VOLUNTEER'} ? 'Your name or volunteer group name' : 'Organization name', null, 'text')}"></div>
+
+                <!--/* th:if on a th:block AROUND th:replace: Thymeleaf runs th:replace before th:if on the same tag. */-->
+                <th:block th:if="${t == 'NGO'}">
+                    <div th:replace="~{auth/fragments :: textField('registrationNumber', 'NGO registration number',
+                        'From the NGO Affairs Bureau or the Department of Social Services. 5 to 30 letters, digits, - or /.', 'text')}"></div>
+                </th:block>
+
+                <th:block th:if="${t == 'COMMUNITY_ORGANIZATION' or t == 'OTHER'}">
+                    <div th:replace="~{auth/fragments :: textField('registrationNumber',
+                        'Registration number <span class=&quot;optional&quot;>(if you have one)</span>',
+                        'Leave it empty if your group is not registered; then fill in the two fields below.', 'text')}"></div>
+                </th:block>
+                </div>
+
+                <th:block th:if="${t == 'COMMUNITY_ORGANIZATION' or t == 'OTHER'}">
+                    <h3 class="form-section">Without a registration number</h3>
+                    <div th:replace="~{auth/fragments :: descriptionField('Describe your organization',
+                        'Who you feed, where, and how often.')}"></div>
+                    <div th:replace="~{auth/fragments :: documentField('Supporting document',
+                        'e.g. a letter from the ward councillor or Union Parishad. PDF, JPG or PNG, at most 5 MB.')}"></div>
+                </th:block>
+
+                <th:block th:if="${t == 'VOLUNTEER'}">
+                    <th:block th:replace="~{auth/fragments :: volunteerFields}"></th:block>
+                    <div th:replace="~{auth/fragments :: descriptionField('What do you do as a volunteer?',
+                        'e.g. I collect food and distribute it to street children in Kamalapur.')}"></div>
+                    <div th:replace="~{auth/fragments :: documentField(
+                        'Supporting document <span class=&quot;optional&quot;>(optional)</span>',
+                        'e.g. a letter from the NGO you volunteer with. PDF, JPG or PNG, at most 5 MB.')}"></div>
+                </th:block>
+
+                <div th:replace="~{auth/fragments :: rulesAgreement(@{/rules/recipient})}"></div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create account</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

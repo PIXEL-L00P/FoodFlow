@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!--/*
+  Shared piece: the negative-mark counters (used on My profile AND on the admin's marks page, so both
+  always show the same thing). Parameter: summary = a MarkSummary.
+  A counter whose NEXT event would cost a mark is shown in amber (atRisk).
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="counters(summary)">
+    <div class="marks-total">
+        <span class="stat-number" th:text="${summary.marks}">0</span>
+        <span class="muted" th:text="${summary.marks == 1} ? 'negative mark' : 'negative marks'">negative marks</span>
+    </div>
+    <p class="hint" th:text="|Counted over the last ${summary.windowDays} days. The free ones never cost a mark.|">hint</p>
+    <ul class="mark-counters">
+        <li th:each="c : ${summary.counters}" th:classappend="${c.atRisk} ? 'mark-at-risk'">
+            <span th:text="${c.label}">Rule</span>
+            <strong th:text="${c.text}">0 of 4 free</strong>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

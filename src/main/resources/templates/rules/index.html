@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--/* /rules: choose which rules to read (public; administrators see both from here). */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Platform rules')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('rules')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Platform rules')}"></header>
+    <main class="content">
+        <h1>Platform rules</h1>
+        <p class="muted">FoodFlow works because providers and recipients can trust each other. These rules keep it fair.
+           Everyone agrees to them when registering.</p>
+        <div class="grid grid-2 choice-grid">
+            <a class="card choice-card" th:href="@{/rules/provider}">
+                <h3>Rules for food providers</h3>
+                <p class="muted">Posting donations, answering claims, pickup confirmation, certificates and negative marks.</p>
+                <span class="btn btn-primary">Read</span>
+            </a>
+            <a class="card choice-card" th:href="@{/rules/recipient}">
+                <h3>Rules for recipients</h3>
+                <p class="muted">Claiming food, pickup times, confirmation, inspection, distribution proof and negative marks.</p>
+                <span class="btn btn-primary">Read</span>
+            </a>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

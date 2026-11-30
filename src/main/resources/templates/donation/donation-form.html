@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--/*
+  "Post a donation" and "Edit donation": the same form, donationId = null means new.
+  Times use <input type="datetime-local">: the browser's own date + time picker (no JavaScript).
+  novalidate: the SERVER checks everything, so its messages are the ones shown next to the boxes.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${donationId == null} ? 'Post a donation' : 'Edit donation')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('post-donation')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar(${donationId == null} ? 'Post a donation' : 'Edit donation')}"></header>
+    <main class="content">
+        <div class="form-card card">
+            <a class="back-link" th:href="@{/provider/donations}">&larr; My donations</a>
+            <h1 th:text="${donationId == null} ? 'Post a donation' : 'Edit donation'">Post a donation</h1>
+            <p class="muted">The system decides the status from the time left before the food expires: plenty of time
+               = available at once, a little time = an administrator checks it first, too little = not eligible.</p>
+
+            <div th:replace="~{auth/fragments :: formError}"></div>
+
+            <form method="post" novalidate th:object="${form}"
+                  th:action="${donationId == null} ? @{/provider/donations} : @{/provider/donations/{id}(id=${donationId})}">
+
+                <h3>The food</h3>
+                <div th:replace="~{auth/fragments :: textField('foodName', 'Food name', 'e.g. Chicken biryani, bread rolls', 'text')}"></div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="foodType">Food type</label>
+                        <select th:field="*{foodType}" th:classappend="${#fields.hasErrors('foodType')} ? 'input-error'">
+                            <option value="">Choose...</option>
+                            <option th:each="t : ${foodTypes}" th:value="${t}" th:text="${t.label}">Type</option>
+                        </select>
+                        <div class="field-error" th:if="${#fields.hasErrors('foodType')}" th:errors="*{foodType}">Error</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">Quantity</label>
+                        <div class="quantity-row">
+                            <input type="number" min="0" step="any" th:field="*{quantity}"
+                                   th:classappend="${#fields.hasErrors('quantity')} ? 'input-error'">
+                            <select th:field="*{quantityUnit}" aria-label="Unit"
+                                    th:classappend="${#fields.hasErrors('quantityUnit')} ? 'input-error'">
+                                <option value="">Unit...</option>
+                                <option th:each="u : ${units}" th:value="${u}" th:text="${u.label}">unit</option>
+                            </select>
+                        </div>
+                        <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}">Error</div>
+                        <div class="field-error" th:if="${#fields.hasErrors('quantityUnit')}" th:errors="*{quantityUnit}">Error</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div th:replace="~{auth/fragments :: textField('preparationTime', 'Prepared at (optional)', 'When it was cooked or made.', 'datetime-local')}"></div>
+                    <div th:replace="~{auth/fragments :: textField('expiryTime', 'Expires at', 'After this time the food is no longer safe.', 'datetime-local')}"></div>
+                </div>
+                <div th:replace="~{auth/fragments :: textField('packagingDetails', 'Packaging (optional)', 'e.g. Sealed foil trays', 'text')}"></div>
+                <div class="form-group">
+                    <label for="handlingDetails">Handling notes (optional)</label>
+                    <textarea th:field="*{handlingDetails}" rows="2"
+                              th:classappend="${#fields.hasErrors('handlingDetails')} ? 'input-error'"></textarea>
+                    <div class="hint">e.g. Keep refrigerated, contains nuts.</div>
+                    <div class="field-error" th:if="${#fields.hasErrors('handlingDetails')}" th:errors="*{handlingDetails}">Error</div>
+                </div>
+
+                <h3>Pickup</h3>
+                <div class="form-row">
+                    <div th:replace="~{auth/fragments :: textField('area', 'Area', 'Recipients search by area, e.g. Dhanmondi.', 'text')}"></div>
+                    <div th:replace="~{auth/fragments :: textField('pickupLocation', 'Exact pickup address', 'e.g. House 12, Road 5 (back gate)', 'text')}"></div>
+                </div>
+                <div class="form-row">
+                    <div th:replace="~{auth/fragments :: textField('pickupStartTime', 'Pickup from', null, 'datetime-local')}"></div>
+                    <div th:replace="~{auth/fragments :: textField('pickupDeadline', 'Pickup until', 'Must end before the expiry time.', 'datetime-local')}"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"
+                            th:text="${donationId == null} ? 'Post donation' : 'Save changes'">Post donation</button>
+                    <a class="btn btn-outline" th:href="@{/provider/donations}">Back</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

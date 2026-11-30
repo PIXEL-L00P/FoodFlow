@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--/* First-run owner setup (/setup). Only reachable while no administrator exists. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Set up FoodFlow')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('setup')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('First-time setup')}"></header>
+    <main class="content">
+        <div class="form-card card">
+            <h1>Create the supreme admin account</h1>
+            <p class="muted">This page appears only once, before any administrator exists. The supreme admin manages
+               FoodFlow's administrators and reviews flagged accounts, donations and proofs.
+               After this, the page is locked.</p>
+
+            <div th:replace="~{auth/fragments :: formError}"></div>
+
+            <!--/* th:object="${form}" = this form belongs to the SetupForm object from the controller.
+                   novalidate: let the SERVER check the input, so its messages are the ones shown. */-->
+            <form method="post" th:action="@{/setup}" th:object="${form}" novalidate>
+                <th:block th:replace="~{auth/fragments :: accountFields}"></th:block>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Create supreme admin account</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

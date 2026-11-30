@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--/* /disputes/{id}: one dispute for its two sides; the OTHER side can write one reply here. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Dispute')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('disputes')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Dispute')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+        <a class="back-link" th:href="@{/disputes}">&larr; My disputes</a>
+
+        <div class="dispute-layout">
+            <div th:replace="~{dispute/fragments :: story(${d}, @{/disputes/{id}/photo(id=${d.disputeId})})}"></div>
+
+            <div class="card" th:if="${d.canReply}">
+                <h3>Your reply</h3>
+                <p class="muted">You can reply once. The administrator reads both sides before deciding.</p>
+                <form method="post" th:action="@{/disputes/{id}/reply(id=${d.disputeId})}">
+                    <div class="form-group">
+                        <label for="reply">What happened from your side?</label>
+                        <textarea id="reply" name="reply" rows="4" maxlength="1000"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send reply</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

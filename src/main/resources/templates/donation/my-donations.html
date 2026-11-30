@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--/*
+  /provider/donations: the provider's donation history, newest first.
+  Each card shows the status the SYSTEM decided and why. Edit / Cancel appear only while nobody has
+  claimed the donation (DonationRow.canEdit / canCancel, decided in DonationService).
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('My donations')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('my-donations')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('My donations')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-info" th:if="${info}" th:text="${info}">Info</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <div class="page-heading">
+            <h1>My donations</h1>
+            <a class="btn btn-primary" th:href="@{/provider/donations/new}">Post a donation</a>
+        </div>
+        <p class="muted results-count" th:text="${#lists.size(donations)} + ' donation(s)'">0 donations</p>
+
+        <div class="card" th:if="${#lists.isEmpty(donations)}">
+            <p>You haven't posted any donations yet.</p>
+            <a class="btn btn-primary" th:href="@{/provider/donations/new}">Post your first donation</a>
+        </div>
+
+        <div class="grid grid-2" th:unless="${#lists.isEmpty(donations)}">
+            <div class="card" th:each="d : ${donations}">
+                <!--/* Badge colour by status: green = available / completed, amber = waiting, red = stopped. */-->
+                <span class="badge"
+                      th:classappend="${d.status == 'AVAILABLE' or d.status == 'COMPLETED' or d.status == 'CLAIMED'} ? 'badge-success'
+                                    : (${d.status == 'NEEDS_REVIEW'} ? 'badge-warning' : 'badge-danger')"
+                      th:text="${d.statusLabel}">Status</span>
+                <h3 class="card-title" th:text="${d.foodName}">Food</h3>
+                <p class="muted" th:text="|${d.foodType} · ${d.quantity}|">Type · Quantity</p>
+                <dl class="details">
+                    <dt>Area</dt><dd th:text="${d.area}">Area</dd>
+                    <dt>Pickup at</dt><dd th:text="${d.pickupLocation}">Address</dd>
+                    <dt>Pickup window</dt><dd th:text="${d.pickupWindow}">Window</dd>
+                    <dt>Expires</dt><dd th:text="${d.expiry}">Expiry</dd>
+                    <dt>Posted</dt><dd th:text="${d.postedAt}">Posted</dd>
+                </dl>
+                <p class="hint" th:if="${d.statusReason != null}" th:text="${d.statusReason}">reason</p>
+                <p class="hint" th:if="${d.claimNote != null}" th:text="${d.claimNote}">claim</p>
+
+                <div class="donation-actions" th:if="${d.canEdit or d.canCancel}">
+                    <a th:if="${d.canEdit}" class="btn btn-outline" th:href="@{/provider/donations/{id}/edit(id=${d.donationId})}">Edit</a>
+                    <form th:if="${d.canCancel}" class="inline-form" method="post"
+                          th:action="@{/provider/donations/{id}/cancel(id=${d.donationId})}">
+                        <input type="text" name="reason" placeholder="Reason (optional)" maxlength="300">
+                        <button type="submit" class="btn btn-danger">Cancel donation</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

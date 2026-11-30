@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--/* /admin/admins: the owner's list of administrators + the "Add an administrator" form. Owner only. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Administrators')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('admins')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Administrators')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <h1>Administrators</h1>
+        <p class="muted">Only you, the supreme admin, can see this page. You add administrators and can deactivate them.
+
+        <!--/* The list. Each Deactivate / Reactivate is its own tiny POST form (a button), no JavaScript. */-->
+        <div class="card table-card">
+            <table class="table">
+                <thead>
+                <tr><th>Administrator</th><th>Role</th><th>Status</th><th>Added</th><th>Last login</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${admins}">
+                    <td><strong th:text="${a.fullName}">Name</strong><br>
+                        <span class="muted small-text" th:text="|${a.email} · ${a.phone}|">email</span></td>
+                    <td><span class="badge" th:classappend="${a.owner} ? 'badge-success'" th:text="${a.roleLabel}">Role</span></td>
+                    <td>
+                        <span th:if="${a.active}" class="badge badge-success">Active</span>
+                        <span th:unless="${a.active}" class="badge badge-danger">Deactivated</span>
+                        <div class="hint" th:if="${a.active and a.mustChangePassword}">Still has the temporary password</div>
+                        <div class="hint" th:if="${!a.active and a.statusReason != null}" th:text="${a.statusReason}">reason</div>
+                    </td>
+                    <td class="small-text"><span th:text="${a.createdAt}">date</span><br>
+                        <span class="muted" th:text="|by ${a.createdBy}|">by</span></td>
+                    <td class="small-text"><span th:text="${a.lastLogin}">date</span><br>
+                        <span class="badge" th:classappend="${a.activity.badgeClass}" th:text="${a.activity.label}">activity</span></td>
+                    <td>
+                        <th:block th:unless="${a.owner}">
+                            <form th:if="${a.active}" class="inline-form" method="post"
+                                  th:action="@{/admin/admins/{id}/deactivate(id=${a.adminId})}">
+                                <input type="text" name="reason" placeholder="Reason (required)" maxlength="500">
+                                <button type="submit" class="btn btn-danger">Deactivate</button>
+                            </form>
+                            <form th:unless="${a.active}" method="post"
+                                  th:action="@{/admin/admins/{id}/reactivate(id=${a.adminId})}">
+                                <button type="submit" class="btn btn-outline">Reactivate</button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!--/* Add an administrator */-->
+        <div class="card form-card add-admin-card">
+            <h2>Add an administrator</h2>
+            <p class="muted">Choose a temporary password and give it to the new administrator in person.
+               They must change it when they log in for the first time.</p>
+            <form method="post" th:action="@{/admin/admins}" th:object="${form}" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fullName">Full name</label>
+                        <input type="text" th:field="*{fullName}" th:classappend="${#fields.hasErrors('fullName')} ? 'input-error'">
+                        <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'input-error'">
+                        <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="tel" th:field="*{phone}" th:classappend="${#fields.hasErrors('phone')} ? 'input-error'">
+                        <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="temporaryPassword">Temporary password</label>
+                        <!--/* Not refilled after an error: passwords are never sent back to the browser. */-->
+                        <input type="password" id="temporaryPassword" name="temporaryPassword" autocomplete="new-password"
+                               th:classappend="${#fields.hasErrors('temporaryPassword')} ? 'input-error'">
+                        <div class="hint">At least 8 characters.</div>
+                        <div class="field-error" th:if="${#fields.hasErrors('temporaryPassword')}" th:errors="*{temporaryPassword}">Error</div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Add administrator</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

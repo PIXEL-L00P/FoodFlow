@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!--
+  Home page (http://localhost:8080/), for visitors only: HomeController sends a logged-in user
+  to the dashboard instead.
+  Every th:replace below pulls a shared piece from layout.html, so this file
+  only contains what is special about the home page.
+  Kept short on purpose: the full rules are on the Platform rules pages.
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Home')}"></head>
+<body>
+
+<aside th:replace="~{layout :: sidebar('home')}"></aside>
+
+<div class="main">
+    <header th:replace="~{layout :: topbar('Welcome to FoodFlow')}"></header>
+
+    <main class="content">
+
+        <!--/* One-time messages passed by a redirect (e.g. after the owner setup). */-->
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-info" th:if="${info}" th:text="${info}">Info</div>
+
+        <!-- Hero: the first thing a visitor sees. No box around it, so it stands out. -->
+        <section class="home-hero">
+            <h1>Surplus food, shared before it is wasted.</h1>
+            <p>FoodFlow connects businesses with surplus food to verified organizations that can
+               collect and share it.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" th:href="@{/register}">Create an account</a>
+                <a class="btn btn-outline" th:href="@{/login}">Log in</a>
+            </div>
+        </section>
+
+        <!-- How it works: three steps in order (an <ol> = numbered list) -->
+        <h2 class="section-title">How it works</h2>
+        <ol class="grid grid-3 home-steps">
+            <li>
+                <span class="step-number">1</span>
+                <h3>Post surplus food</h3>
+                <p class="muted">With an expiry time and a pickup window.</p>
+            </li>
+            <li>
+                <span class="step-number">2</span>
+                <h3>Claim and pick up</h3>
+                <p class="muted">The provider approves, then the food is collected.</p>
+            </li>
+            <li>
+                <span class="step-number">3</span>
+                <h3>Record distribution</h3>
+                <p class="muted">The organization reports it, with a photo.</p>
+            </li>
+        </ol>
+
+        <!-- Who it's for: the two kinds of account people can register -->
+        <h2 class="section-title">Who it's for</h2>
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>Food providers</h3>
+                <p class="muted">Post surplus food and review claims.</p>
+            </div>
+            <div class="card">
+                <h3>Recipient organizations</h3>
+                <p class="muted">Find food nearby and arrange pickup.</p>
+            </div>
+        </div>
+
+        <!-- Trust information: one strip instead of three cards -->
+        <ul class="trust-strip">
+            <li>Verified accounts</li>
+            <li>Pickup before expiry</li>
+            <li>Distribution tracking</li>
+        </ul>
+        <p class="trust-link"><a th:href="@{/rules}">Read the platform rules</a></p>
+
+    </main>
+
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+
+</body>
+</html>

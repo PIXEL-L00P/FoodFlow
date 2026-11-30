@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!--/*
+  Shown automatically when a logged-in user opens a page their role may not see
+  (AccessInterceptor sends HTTP 403). Spring Boot looks for templates/error/<status code>.html.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('No access')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('none')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('No access')}"></header>
+    <main class="content">
+        <div class="form-card card">
+            <span class="badge badge-danger">403</span>
+            <h1>You don't have access to this page</h1>
+            <p class="muted">This page belongs to a different type of account.</p>
+            <div class="form-actions">
+                <a class="btn btn-primary" th:href="@{/dashboard}">Go to my dashboard</a>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

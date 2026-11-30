@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<!--
+  Shared layout: the pieces EVERY FoodFlow page reuses.
+
+  How it works (Thymeleaf "fragments"):
+  - th:fragment="name" marks a piece of HTML that other pages can copy in.
+  - A page writes  th:replace="~{layout :: name}"  and Thymeleaf swaps that tag
+    for the fragment below, ON THE SERVER, before the page is sent.
+  - Fragments can take parameters, like a Java method: head('Home') puts "Home"
+    into the page title. That is how one layout serves many different pages.
+
+  This file itself is never shown as a page; it is only a box of reusable parts.
+  The xmlns:th line tells editors that th:* attributes belong to Thymeleaf.
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- ===== <head>: title, font and the shared stylesheet ===== -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <!-- Makes the page scale correctly on phones instead of showing a tiny desktop page. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- |...| is Thymeleaf's way to glue text and a variable together. -->
+    <title th:text="|${title} · FoodFlow|">FoodFlow</title>
+    <!-- Inter font from Google Fonts: this is a stylesheet (CSS), not a script. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- @{/css/app.css} builds the correct URL to static/css/app.css. -->
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<!-- ===== Sidebar (fixed on the left on desktop) =====
+     Parameter "active" = which menu item to highlight, e.g. sidebar('home').
+     For now it shows the public menu (visitors who are not logged in).
+     Logged-in users get a different menu for each role. -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">F</span>
+        <span>FoodFlow</span>
+    </a>
+
+    <div class="nav-label">Menu</div>
+
+    <!-- Visitors (not logged in). currentUser comes from CurrentUserAdvice (the session). -->
+    <ul class="nav" th:if="${currentUser == null}">
+        <!-- th:classappend adds the "active" CSS class only when the condition is true. -->
+        <li><a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">Home</a></li>
+        <li><a th:href="@{/login}" th:classappend="${active == 'login'} ? 'active'">Log in</a></li>
+        <li><a th:href="@{/register}" th:classappend="${active == 'register'} ? 'active'">Register</a></li>
+    </ul>
+
+    <!-- Logged-in users: the menu depends on the role. Links are added as each feature is built. -->
+    <ul class="nav" th:if="${currentUser != null}">
+        <li><a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a></li>
+        <!--/* Admin links. The pages are ALSO protected by AccessInterceptor: hiding a link is not the lock. */-->
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR'}">
+            <a th:href="@{/admin/accounts/flagged}" th:classappend="${active == 'flagged'} ? 'active'">Flagged accounts</a></li>
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR'}">
+            <a th:href="@{/admin/donations/flagged}" th:classappend="${active == 'flagged-donations'} ? 'active'">Flagged donations</a></li>
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR'}">
+            <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">User accounts</a></li>
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR'}">
+            <a th:href="@{/admin/eligibility-rules}" th:classappend="${active == 'eligibility'} ? 'active'">Eligibility rules</a></li>
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR'}">
+            <a th:href="@{/admin/disputes}" th:classappend="${active == 'admin-disputes'} ? 'active'">Disputes</a></li>
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR'}">
+            <a th:href="@{/admin/monitoring}" th:classappend="${active == 'monitoring'} ? 'active'">Monitoring</a></li>
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR'}">
+            <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'">System reports</a></li>
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR'}">
+            <a th:href="@{/admin/proofs}" th:classappend="${active == 'proofs'} ? 'active'">Distribution proofs</a></li>
+        <li th:if="${currentUser.role.name() == 'ADMINISTRATOR' and currentUser.isOwner()}">
+            <a th:href="@{/admin/admins}" th:classappend="${active == 'admins'} ? 'active'">Administrators</a></li>
+        <!--/* Food provider: donation pages, then the claims page. */-->
+        <li th:if="${currentUser.role.name() == 'FOOD_PROVIDER'}">
+            <a th:href="@{/provider/donations/new}" th:classappend="${active == 'post-donation'} ? 'active'">Post a donation</a></li>
+        <li th:if="${currentUser.role.name() == 'FOOD_PROVIDER'}">
+            <a th:href="@{/provider/donations}" th:classappend="${active == 'my-donations'} ? 'active'">My donations</a></li>
+        <li th:if="${currentUser.role.name() == 'FOOD_PROVIDER'}">
+            <a th:href="@{/provider/certificates}" th:classappend="${active == 'certificates'} ? 'active'">My certificates</a></li>
+        <li th:if="${currentUser.role.name() == 'FOOD_PROVIDER'}">
+            <a th:href="@{/provider/claims}" th:classappend="${active == 'provider-claims'} ? 'active'">Claims to review</a></li>
+        <!--/* Recipient */-->
+        <li th:if="${currentUser.role.name() == 'RECIPIENT_ORGANIZATION'}">
+            <a th:href="@{/donations}" th:classappend="${active == 'donations'} ? 'active'">Find donations</a></li>
+        <li th:if="${currentUser.role.name() == 'RECIPIENT_ORGANIZATION'}">
+            <a th:href="@{/recipient/claims}" th:classappend="${active == 'my-claims'} ? 'active'">My claims</a></li>
+        <li th:if="${currentUser.role.name() == 'RECIPIENT_ORGANIZATION'}">
+            <a th:href="@{/recipient/distribution}" th:classappend="${active == 'distribution'} ? 'active'">Distribution reports</a></li>
+        <li th:if="${currentUser.role.name() == 'RECIPIENT_ORGANIZATION'}">
+            <a th:href="@{/recipient/impact-report}" th:classappend="${active == 'impact'} ? 'active'">Impact report</a></li>
+    </ul>
+    <div class="nav-label" th:if="${currentUser != null}">Account</div>
+    <ul class="nav" th:if="${currentUser != null}">
+        <!--/* Disputes: only the two sides of a claim report them, so providers and recipients get the link. */-->
+        <li th:if="${currentUser.role.name() != 'ADMINISTRATOR'}">
+            <a th:href="@{/disputes}" th:classappend="${active == 'disputes'} ? 'active'">My disputes</a></li>
+        <li th:if="${currentUser.role.name() != 'ADMINISTRATOR'}">
+            <a th:href="@{/ratings}" th:classappend="${active == 'ratings'} ? 'active'">My ratings</a></li>
+        <!--/* unreadNotifications comes from CurrentUserAdvice; the little number shows only when there is something new. */-->
+        <li><a th:href="@{/notifications}" th:classappend="${active == 'notifications'} ? 'active'">Notifications<span
+                class="nav-count" th:if="${unreadNotifications != null and unreadNotifications > 0}"
+                th:text="${unreadNotifications}">0</span></a></li>
+        <li><a th:href="@{/profile}" th:classappend="${active == 'profile'} ? 'active'">My profile</a></li>
+    </ul>
+
+    <div class="sidebar-footer" th:if="${currentUser == null}">Surplus food donation platform</div>
+    <div class="sidebar-footer sidebar-user" th:if="${currentUser != null}">
+        <strong th:text="${currentUser.fullName}">Name</strong><br>
+        <span th:text="${currentUser.roleLabel()}">Role</span>
+    </div>
+</aside>
+
+<!-- ===== Header bar at the top of the main area =====
+     Parameter "title" = the page's heading in the bar. -->
+<header class="topbar" th:fragment="topbar(title)">
+    <span class="topbar-title" th:text="${title}">Page title</span>
+    <div class="topbar-actions" th:if="${currentUser == null}">
+        <a class="btn btn-outline" th:href="@{/login}">Log in</a>
+        <a class="btn btn-primary" th:href="@{/register}">Register</a>
+    </div>
+    <!-- Logout is a small POST form (a button), not a link: see LoginController. -->
+    <form class="topbar-actions" th:if="${currentUser != null}" method="post" th:action="@{/logout}">
+        <span class="topbar-user" th:text="${currentUser.fullName}">Name</span>
+        <button type="submit" class="btn btn-outline">Log out</button>
+    </form>
+</header>
+
+<!--/* ===== Simple header: the account pages (register, log in) =====
+     These pages have no sidebar, so the form can sit in the middle. The logo links to Home.
+     Parameter "showLogin": true on the register pages, which offer "Log in" instead. A page using
+     this header writes <div class="main main-plain"> so no space is left for a sidebar. */-->
+<header class="simple-header" th:fragment="simpleHeader(showLogin)">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">F</span>
+        <span>FoodFlow</span>
+    </a>
+    <a class="btn btn-outline" th:if="${showLogin and currentUser == null}" th:href="@{/login}">Log in</a>
+</header>
+
+<!-- ===== Footer on every page (links, so everyone can find how to contact FoodFlow) ===== -->
+<footer class="footer" th:fragment="footer">
+    <nav class="footer-links" aria-label="FoodFlow links">
+        <a th:href="@{/about}">About FoodFlow</a>
+        <a th:href="@{/rules}">Platform rules</a>
+        <a th:href="@{/contact}">Contact us</a>
+    </nav>
+    <div>FoodFlow · Connecting surplus food with organizations that need it</div>
+</footer>
+
+</body>
+</html>

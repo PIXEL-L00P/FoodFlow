@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--/*
+  /admin/disputes/{id}: one case for the administrator.
+  Left: the dispute (same fragment the two sides see) + the decision form. Right: the claim timeline and both
+  sides with their phone numbers (to call them), activity and negative marks.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Dispute')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('admin-disputes')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Dispute')}"></header>
+    <main class="content">
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+        <a class="back-link" th:href="@{/admin/disputes}">&larr; Disputes</a>
+
+        <div class="grid grid-2">
+            <div>
+                <div th:replace="~{dispute/fragments :: story(${c.dispute}, @{/admin/disputes/{id}/photo(id=${c.dispute.disputeId})})}"></div>
+
+                <div class="card decision-card" th:if="${c.dispute.status == 'OPEN'}">
+                    <h3>Your decision</h3>
+                    <form method="post" th:action="@{/admin/disputes/{id}/resolve(id=${c.dispute.disputeId})}">
+                        <div class="form-group">
+                            <label for="notes">Resolution notes <span class="optional">(required, both sides read them)</span></label>
+                            <textarea id="notes" name="notes" rows="4" maxlength="1000"
+                                      placeholder="e.g. Both phoned. The recipient did not come; the provider's photo shows the food was ready."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="mark">Negative mark</label>
+                            <select id="mark" name="mark">
+                                <option value="NONE">No change to marks</option>
+                                <option value="REPORTER_ADD" th:text="|Add one mark: ${c.reporter.name}|">add reporter</option>
+                                <option value="OTHER_ADD" th:text="|Add one mark: ${c.other.name}|">add other</option>
+                                <option value="REPORTER_REMOVE" th:disabled="${c.reporter.negativeMarks == 0}"
+                                        th:text="|Remove one mark: ${c.reporter.name}|">remove reporter</option>
+                                <option value="OTHER_REMOVE" th:disabled="${c.other.negativeMarks == 0}"
+                                        th:text="|Remove one mark: ${c.other.name}|">remove other</option>
+                            </select>
+                            <div class="hint">Claim and donation statuses are never changed here.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Resolve dispute</button>
+                    </form>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <h3>Claim timeline</h3>
+                    <ul class="timeline">
+                        <li th:each="t : ${c.timeline}"><span class="small-text muted" th:text="${t.when}">when</span>
+                            <span th:text="${t.what}">what</span></li>
+                    </ul>
+                </div>
+                <div class="card party-card" th:each="p : ${ {c.reporter, c.other} }">
+                    <h3 th:text="|${p.name} (${p.role})|">Party</h3>
+                    <p><a class="profile-link-label" th:href="@{/profiles/{id}(id=${p.userId})}">View public profile &rarr;</a></p>
+                    <dl class="details">
+                        <dt>Contact</dt><dd th:text="${p.contactName}">name</dd>
+                        <dt>Phone</dt><dd th:text="${p.phone}">phone</dd>
+                        <dt>Email</dt><dd th:text="${p.email}">email</dd>
+                        <dt>Activity</dt><dd><span class="badge" th:classappend="${p.activity.badgeClass}" th:text="${p.activity.label}">activity</span></dd>
+                        <dt>Negative marks</dt>
+                        <dd><span th:text="${p.negativeMarks}">0</span>
+                            <a class="small-text" th:href="@{/admin/users/{id}/marks(id=${p.userId})}">History</a></dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

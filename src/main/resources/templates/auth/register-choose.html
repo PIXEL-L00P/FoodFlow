@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--/* /register: choose the account type. Each choice is a link to its own form page (no JavaScript needed). */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Register')}"></head>
+<body>
+<div class="main main-plain">
+    <header th:replace="~{layout :: simpleHeader(true)}"></header>
+    <main class="content content-chooser">
+        <div th:replace="~{auth/fragments :: formError}"></div>
+        <h1>Choose your account type</h1>
+
+        <div class="grid grid-2 choice-grid">
+            <a class="card choice-card account-card" th:href="@{/register/provider}">
+                <h2>Food provider</h2>
+                <p>I want to donate surplus food.</p>
+                <p class="muted small-text">For example restaurants, cafés and caterers.</p>
+                <span class="btn btn-primary">Continue as a food provider</span>
+            </a>
+            <a class="card choice-card account-card" th:href="@{/register/recipient}">
+                <h2>Recipient organization</h2>
+                <p>We collect and distribute surplus food.</p>
+                <p class="muted small-text">For example NGOs, charities and shelters.</p>
+                <span class="btn btn-primary">Continue as a recipient organization</span>
+            </a>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

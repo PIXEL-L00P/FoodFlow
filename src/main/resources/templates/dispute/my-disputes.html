@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--/* /disputes: "My disputes" = the ones I reported and the ones about me, newest first. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('My disputes')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('disputes')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('My disputes')}"></header>
+    <main class="content">
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <div class="page-heading">
+            <h1>My disputes</h1>
+            <a class="btn btn-primary" th:href="@{/disputes/new}">Report a problem</a>
+        </div>
+        <p class="muted">Problems you reported, and problems the other side reported about you.</p>
+
+        <div class="card" th:if="${#lists.isEmpty(disputes)}"><p class="muted">No disputes. Good!</p></div>
+
+        <div class="card table-card" th:unless="${#lists.isEmpty(disputes)}">
+            <table class="table">
+                <thead><tr><th>Dispute</th><th>Claim</th><th>Between</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${disputes}">
+                    <td><strong th:text="|#${d.disputeId}|">#1</strong><br><span class="muted small-text" th:text="${d.createdAt}">date</span></td>
+                    <td class="small-text" th:text="${d.claimLabel}">claim</td>
+                    <td class="small-text" th:text="|${d.reportedByName} (reported) · ${d.otherName}|">who</td>
+                    <td><span class="badge" th:classappend="${d.status == 'OPEN'} ? 'badge-warning' : 'badge-success'"
+                              th:text="${d.statusLabel}">Open</span>
+                        <div class="hint" th:if="${d.canReply}">Your reply is waiting</div></td>
+                    <td><a class="btn btn-outline" th:href="@{/disputes/{id}(id=${d.disputeId})}">Open</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

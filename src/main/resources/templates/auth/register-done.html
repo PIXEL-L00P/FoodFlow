@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--/* /register/done: result of a registration. "account" is the safe UserResponse passed by the redirect. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Registration received')}"></head>
+<body>
+<div class="main main-plain">
+    <header th:replace="~{layout :: simpleHeader(true)}"></header>
+    <main class="content">
+        <div class="form-card card">
+            <!--/* th:switch picks ONE block depending on the account status set by the automatic check. */-->
+            <th:block th:switch="${account.accountStatus.name()}">
+                <th:block th:case="'ACTIVE'">
+                    <span class="badge badge-success">Active</span>
+                    <h1 th:text="|Welcome, ${account.fullName}!|">Welcome!</h1>
+                    <p>Your account passed the automatic check and is active. You can log in now.</p>
+                </th:block>
+                <th:block th:case="*">
+                    <span class="badge badge-warning">Pending review</span>
+                    <h1>Thank you for registering</h1>
+                    <p>Your account was created, but an administrator needs to review it before you can log in.
+                       You will be able to log in once it is approved.</p>
+                    <p class="muted" th:if="${account.statusReason}">Reason: <span th:text="${account.statusReason}">reason</span></p>
+                </th:block>
+            </th:block>
+
+            <p class="muted">Account email: <strong th:text="${account.email}">email</strong></p>
+            <div class="form-actions">
+                <a class="btn btn-primary" th:href="@{/login}">Go to log in</a>
+                <a class="btn btn-outline" th:href="@{/}">Back to home</a>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

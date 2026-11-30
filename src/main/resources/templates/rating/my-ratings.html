@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--/* /ratings: "My ratings" for providers and recipients: claims to rate, ratings given, ratings received. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('My ratings')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('ratings')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('My ratings')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div th:replace="~{auth/fragments :: formError}"></div>
+
+        <h1>My ratings</h1>
+        <p class="muted">After a claim is completed, you and the other side can rate each other once.</p>
+
+        <h3>Waiting for your rating</h3>
+        <div class="card" th:if="${#lists.isEmpty(toRate)}">
+            <p>Nothing to rate right now. Completed claims appear here.</p>
+        </div>
+        <div class="card table-card" th:unless="${#lists.isEmpty(toRate)}">
+            <table class="table">
+                <thead><tr><th>Food</th><th>Other side</th><th>Claimed</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${toRate}">
+                    <td th:text="${t.foodName}">Food</td>
+                    <td><span th:text="${t.otherName}">Name</span><br><span class="muted small-text" th:text="${t.otherRole}">role</span></td>
+                    <td th:text="${t.claimDate}">date</td>
+                    <td><a class="btn btn-primary" th:href="@{/ratings/claims/{id}(id=${t.claimId})}">Rate</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 class="section-title">Ratings you received</h3>
+        <div class="card" th:if="${#lists.isEmpty(received)}"><p>No ratings yet.</p></div>
+        <div class="rating-list" th:unless="${#lists.isEmpty(received)}">
+            <div class="card" th:each="r : ${received}">
+                <div class="stars-text" th:text="${#strings.repeat('★', r.stars) + #strings.repeat('☆', 5 - r.stars)}">★★★★☆</div>
+                <p class="small-text muted" th:text="|${r.otherName} · ${r.foodName} · ${r.createdAt}|">who</p>
+            </div>
+        </div>
+
+        <h3 class="section-title">Ratings you gave</h3>
+        <div class="card" th:if="${#lists.isEmpty(given)}"><p>You haven't rated anyone yet.</p></div>
+        <div class="rating-list" th:unless="${#lists.isEmpty(given)}">
+            <div class="card" th:each="r : ${given}">
+                <div class="stars-text" th:text="${#strings.repeat('★', r.stars) + #strings.repeat('☆', 5 - r.stars)}">★★★★☆</div>
+                <p class="small-text muted" th:text="|For ${r.otherName} · ${r.foodName} · ${r.createdAt}|">who</p>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

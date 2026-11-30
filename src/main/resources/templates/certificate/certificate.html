@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!--/*
+  /provider/certificates/{id}: one certificate as a printable page.
+  Printing without JavaScript: the provider presses Ctrl + P (Cmd + P on a Mac) and chooses "Save as PDF".
+  app.css has an "@media print" part that hides the sidebar, top bar, footer and everything marked
+  class="no-print", so only the certificate itself ends up on the paper / in the PDF.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${c.certificateNumber})}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('certificates')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Certificate')}"></header>
+    <main class="content">
+        <div class="no-print certificate-tools">
+            <a class="back-link" th:href="@{/provider/certificates}">&larr; My certificates</a>
+            <p class="hint">To print it or save it as a PDF, press <strong>Ctrl + P</strong> and choose "Save as PDF".</p>
+        </div>
+
+        <div class="certificate">
+            <div class="certificate-brand"><span class="brand-mark">F</span> FoodFlow</div>
+            <p class="certificate-kicker">Certificate of Food Donation</p>
+            <p>This certifies that</p>
+            <h1 class="certificate-name" th:text="${c.providerName}">Provider</h1>
+            <p>donated surplus food that was collected and checked by a recipient organization:</p>
+            <dl class="certificate-details">
+                <dt>Donation</dt><dd th:text="|${c.foodName} (${c.quantity})|">Food</dd>
+                <dt>Received by</dt><dd th:text="${c.recipientName}">Recipient</dd>
+                <dt>Completed on</dt><dd th:text="${c.completedOn}">date</dd>
+            </dl>
+            <p class="certificate-thanks">Thank you for helping surplus food reach people who need it.</p>
+            <div class="certificate-footer">
+                <span th:text="|Certificate no. ${c.certificateNumber}|">no.</span>
+                <span th:text="|Issued automatically by FoodFlow on ${c.issuedOn}|">issued</span>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--/*
+  /disputes/new: report a problem about one of your claims.
+  enctype="multipart/form-data" is needed so the browser can send the optional photo file with the form.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Report a problem')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('disputes')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Report a problem')}"></header>
+    <main class="content">
+        <div class="form-card card">
+            <a class="back-link" th:href="@{/disputes}">&larr; My disputes</a>
+            <h1>Report a problem</h1>
+            <p class="muted">Something went wrong with a claim (for example the food wasn't collected, or wasn't as
+               described)? Tell us what happened. The other side can reply, and an administrator reads both sides,
+               may phone you, and decides.</p>
+
+            <div th:replace="~{auth/fragments :: formError}"></div>
+
+            <div class="alert alert-info" th:if="${#lists.isEmpty(claims)}">You have no claims you can report yet.
+                A claim can be reported once the provider has answered it.</div>
+
+            <form th:unless="${#lists.isEmpty(claims)}" method="post" th:action="@{/disputes}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="claimId">Which claim?</label>
+                    <select id="claimId" name="claimId">
+                        <option value="">Choose...</option>
+                        <option th:each="c : ${claims}" th:value="${c.claimId}" th:text="${c.label}"
+                                th:selected="${chosenClaimId != null and chosenClaimId == c.claimId}">claim</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description">What happened?</label>
+                    <textarea id="description" name="description" rows="5" maxlength="1000"
+                              th:text="${typedDescription}"
+                              placeholder="e.g. We came at 7 PM as agreed, but the restaurant was closed."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="photo">Photo <span class="optional">(optional)</span></label>
+                    <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png">
+                    <div class="hint">JPG or PNG, at most 5 MB. For example a photo of the food or the place.</div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Send dispute</button>
+                    <a class="btn btn-outline" th:href="@{/disputes}">Back</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.2</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.foodflow</groupId>
+	<artifactId>foodflow-server</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>foodflow-server</name>
+	<description>FoodFlow surplus food donation platform: Spring Boot server</description>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<!-- We compile FOR Java 21 even though JDK 25 is installed.
+		     A newer JDK can always build code for an older Java version. -->
+		<java.version>21</java.version>
+	</properties>
+	<!-- Dependencies = libraries Maven downloads for us.
+	     Notice most have no <version>: the spring-boot-starter-parent above
+	     picks versions that are tested to work together. -->
+	<dependencies>
+		<!-- Spring Data JPA + Hibernate: turns our @Entity classes into tables
+		     and lets repositories read/write rows without hand-written SQL. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<!-- Validation: annotations like @NotBlank and @Email that reject bad input
+		     before it reaches our business rules. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<!-- Spring Web (MVC): starts an embedded Tomcat web server on port 8080
+		     and turns our controller methods into URLs (web pages and form submissions). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<!-- Thymeleaf: the HTML template engine. A controller returns a page NAME (e.g. "home");
+		     Thymeleaf finds templates/home.html, fills in the th:* parts with Java data ON THE SERVER,
+		     and sends a finished, plain HTML page to the browser. That is how we build a full website
+		     with no JavaScript: all the work happens in Java before the page leaves the server. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+
+		<!-- MariaDB driver (JDBC): the "plug" Java uses to talk to the database.
+		     XAMPP's "MySQL" is really MariaDB. We use the MariaDB driver (not the MySQL one)
+		     because MariaDB reports its version as "5.5.5-10.11.x" for old compatibility;
+		     the MySQL driver believed the fake "5.5.5", so Hibernate thought the database
+		     was ancient. The MariaDB driver reads the real version (10.11).
+		     scope=runtime: our code never calls it directly; Hibernate uses it while running. -->
+		<dependency>
+			<groupId>org.mariadb.jdbc</groupId>
+			<artifactId>mariadb-java-client</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- Only the BCrypt password hasher from Spring Security, NOT full Spring Security.
+		     Full Spring Security would lock every URL behind a login page by default,
+		     which we don't want; we only need safe password hashing. -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

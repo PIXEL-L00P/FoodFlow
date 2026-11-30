@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--/* /admin/accounts/flagged: accounts the automatic check could not activate, oldest first. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Flagged accounts')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('flagged')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Flagged accounts')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <h1>Flagged accounts</h1>
+        <p class="muted">Accounts without a valid license or registration number wait here for an administrator.
+           Accounts with a valid number were activated automatically and are not listed.</p>
+
+        <div class="card" th:if="${#lists.isEmpty(accounts)}">
+            <p>No accounts are waiting for review.</p>
+        </div>
+
+        <div class="card table-card" th:unless="${#lists.isEmpty(accounts)}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Account</th>
+                    <th>Type</th>
+                    <th>Why it needs review</th>
+                    <th>Waiting</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${accounts}">
+                    <td><strong th:text="${a.name}">Name</strong><br>
+                        <span class="muted small-text" th:text="${a.email}">email</span></td>
+                    <td><span th:text="${a.roleLabel}">Role</span><br>
+                        <span class="badge" th:text="${a.typeLabel}">Type</span></td>
+                    <td class="small-text" th:text="${a.reason}">Reason</td>
+                    <td class="small-text">
+                        <span th:text="${a.registeredAt}">date</span><br>
+                        <!--/* Highlight accounts waiting more than a day (event organizers may be in a hurry). */-->
+                        <span th:classappend="${a.waitingHours >= 24} ? 'badge badge-danger' : 'muted'"
+                              th:text="${a.waitingHours < 1} ? 'less than 1 hour' : ${a.waitingHours} + ' hours'">hours</span></td>
+                    <td><a class="btn btn-primary" th:href="@{/admin/accounts/flagged/{id}(id=${a.userId})}">Review</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

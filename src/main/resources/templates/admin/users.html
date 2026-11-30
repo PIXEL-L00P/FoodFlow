@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--/*
+  /admin/users: the admin's list of providers and recipients.
+  The filter is a GET form, so the chosen filters appear in the address and survive a refresh.
+  Suspend / Make active are small POST forms; "back" brings the admin back to the same filtered list.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('User accounts')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('users')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('User accounts')}"></header>
+    <main class="content">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <h1>User accounts</h1>
+        <p class="muted">All food providers and recipients. Suspend an account if it breaks the rules; the user
+           sees your reason when they try to log in. Nobody is blocked for being inactive.</p>
+
+        <form class="card grid grid-3" method="get" th:action="@{/admin/users}">
+            <div class="form-group">
+                <label for="role">Account type</label>
+                <select id="role" name="role">
+                    <option value="">All</option>
+                    <option value="FOOD_PROVIDER" th:selected="${role != null and role.name() == 'FOOD_PROVIDER'}">Food providers</option>
+                    <option value="RECIPIENT_ORGANIZATION" th:selected="${role != null and role.name() == 'RECIPIENT_ORGANIZATION'}">Recipients</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">All</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:selected="${s == status}"
+                            th:text="${s.label}">Status</option>
+                </select>
+            </div>
+            <div class="form-group search-actions">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a class="btn btn-outline" th:href="@{/admin/users}">Clear</a>
+            </div>
+        </form>
+
+        <p class="muted results-count" th:text="${#lists.size(users)} + ' account(s)'">0 accounts</p>
+
+        <div class="card" th:if="${#lists.isEmpty(users)}"><p>No accounts match this filter.</p></div>
+
+        <div class="card table-card" th:unless="${#lists.isEmpty(users)}">
+            <table class="table">
+                <thead>
+                <tr><th>Account</th><th>Type</th><th>Status</th><th>Marks</th><th>Last login</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <!--/* Underlined name = link to the public profile (only ACTIVE accounts have one). */-->
+                    <td><strong th:if="${u.status == 'ACTIVE'}"><a th:replace="~{fragments/profile-link :: name(${u.userId}, ${u.name})}"></a></strong>
+                        <strong th:unless="${u.status == 'ACTIVE'}" th:text="${u.name}">Name</strong><br>
+                        <span class="muted small-text" th:text="|${u.contactName} · ${u.email} · ${u.phone}|">contact</span><br>
+                        <span class="muted small-text" th:text="|Registered ${u.registeredAt}|">registered</span></td>
+                    <td><span th:text="${u.roleLabel}">Role</span><br><span class="badge" th:text="${u.typeLabel}">Type</span></td>
+                    <td>
+                        <span class="badge" th:classappend="${u.status == 'ACTIVE'} ? 'badge-success' : (${u.status == 'PENDING_REVIEW'} ? 'badge-warning' : 'badge-danger')"
+                              th:text="${u.statusLabel}">Status</span>
+                        <div class="hint" th:if="${u.statusReason != null and u.status != 'ACTIVE'}" th:text="${u.statusReason}">reason</div>
+                    </td>
+                    <td><span class="badge" th:classappend="${u.negativeMarks > 0} ? 'badge-danger'" th:text="${u.negativeMarks}">0</span><br>
+                        <a class="small-text" th:href="@{/admin/users/{id}/marks(id=${u.userId})}">Details</a></td>
+                    <td class="small-text"><span th:text="${u.lastLogin}">date</span><br>
+                        <span class="badge" th:classappend="${u.activity.badgeClass}" th:text="${u.activity.label}">activity</span></td>
+                    <td>
+                        <form th:if="${u.status == 'ACTIVE'}" class="inline-form" method="post"
+                              th:action="@{/admin/users/{id}/suspend(id=${u.userId})}">
+                            <input type="hidden" name="back" th:value="${backUrl}">
+                            <input type="text" name="reason" placeholder="Reason (required)" maxlength="500">
+                            <button type="submit" class="btn btn-danger">Suspend</button>
+                        </form>
+                        <form th:if="${u.status == 'SUSPENDED' or u.status == 'REJECTED'}" method="post"
+                              th:action="@{/admin/users/{id}/activate(id=${u.userId})}">
+                            <input type="hidden" name="back" th:value="${backUrl}">
+                            <button type="submit" class="btn btn-outline">Make active</button>
+                        </form>
+                        <a th:if="${u.status == 'PENDING_REVIEW'}" class="btn btn-outline"
+                           th:href="@{/admin/accounts/flagged/{id}(id=${u.userId})}">Review</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--/*
+  /provider/certificates: the provider's certificates, newest first.
+  The SYSTEM issues one for every completed claim, so there is no "request" button.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('My certificates')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('certificates')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('My certificates')}"></header>
+    <main class="content">
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <h1>My certificates</h1>
+        <p class="muted">You receive a certificate automatically every time one of your donations reaches a recipient
+           (when the claim is completed). Open one to print it or save it as a PDF.</p>
+
+        <div class="card" th:if="${#lists.isEmpty(certificates)}">
+            <p>No certificates yet. They appear here once a recipient has collected and checked one of your donations.</p>
+            <a class="btn btn-outline" th:href="@{/provider/donations}">My donations</a>
+        </div>
+
+        <div class="card table-card" th:unless="${#lists.isEmpty(certificates)}">
+            <table class="table">
+                <thead><tr><th>Certificate</th><th>Donation</th><th>Recipient</th><th>Completed</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${certificates}">
+                    <td><strong th:text="${c.certificateNumber}">FF-2026-000001</strong></td>
+                    <td><span th:text="${c.foodName}">Food</span><br><span class="muted small-text" th:text="${c.quantity}">qty</span></td>
+                    <td th:text="${c.recipientName}">Recipient</td>
+                    <td class="small-text" th:text="${c.completedOn}">date</td>
+                    <td><a class="btn btn-outline" th:href="@{/provider/certificates/{id}(id=${c.certificateId})}">Open</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--/*
+  /admin/reports: system reports for a date range. method="get": the dates go into the address,
+  so a report can be refreshed or bookmarked. <input type="date"> is the browser's own date picker (no JavaScript).
+  Numbers count what HAPPENED in the range; the account numbers are the current totals.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('System reports')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('reports')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('System reports')}"></header>
+    <main class="content">
+        <div class="alert alert-error" th:if="${error}" th:text="${error}">Error</div>
+
+        <div class="page-heading">
+            <h1>System reports</h1>
+            <a class="btn btn-outline" th:href="@{/admin/monitoring}">Monitoring</a>
+        </div>
+
+        <form class="card grid grid-3" method="get" th:action="@{/admin/reports}">
+            <div class="form-group">
+                <label for="from">From</label>
+                <input type="date" id="from" name="from" th:value="${r.fromValue}">
+            </div>
+            <div class="form-group">
+                <label for="to">To</label>
+                <input type="date" id="to" name="to" th:value="${r.toValue}">
+            </div>
+            <div class="form-group search-actions">
+                <button type="submit" class="btn btn-primary">Show report</button>
+                <a class="btn btn-outline" th:href="@{/admin/reports}">Last 30 days</a>
+            </div>
+        </form>
+
+        <p class="muted results-count" th:text="|Report for ${r.rangeText}|">Report</p>
+
+        <div class="grid grid-3 report-stats">
+            <div class="card"><h3>Donations posted</h3><div class="stat-number" th:text="${r.donationsPosted}">0</div></div>
+            <div class="card"><h3>Claims submitted</h3><div class="stat-number" th:text="${r.claimsSubmitted}">0</div>
+                <p class="muted" th:text="|${r.claimsCompleted} completed (${r.completionRate})|">completed</p></div>
+            <div class="card"><h3>Certificates issued</h3><div class="stat-number" th:text="${r.certificatesIssued}">0</div></div>
+            <div class="card"><h3>Disputes</h3><div class="stat-number" th:text="${r.disputesOpened}">0</div>
+                <p class="muted" th:text="|opened · ${r.disputesResolved} resolved|">resolved</p></div>
+            <div class="card"><h3>Negative marks given</h3><div class="stat-number" th:text="${r.marksGiven}">0</div></div>
+            <div class="card"><h3>Active accounts now</h3>
+                <p th:text="|${r.providers} food providers · ${r.recipients} recipients|">accounts</p>
+                <p class="muted" th:text="|${r.accountsWaiting} waiting for review|">waiting</p></div>
+        </div>
+
+        <div class="grid grid-3">
+            <div class="card">
+                <h3>Donations by status</h3>
+                <ul class="count-list">
+                    <li th:each="c : ${r.donationsByStatus}"><span th:text="${c.label}">Status</span><strong th:text="${c.count}">0</strong></li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Food donated</h3>
+                <p class="muted" th:if="${#lists.isEmpty(r.quantities)}">Nothing posted in this range.</p>
+                <ul class="count-list" th:unless="${#lists.isEmpty(r.quantities)}">
+                    <li th:each="q : ${r.quantities}"><span th:text="${q.label}">unit</span><strong th:text="${q.value}">0</strong></li>
+                </ul>
+                <h3 class="report-subtitle">By food type</h3>
+                <ul class="count-list">
+                    <li th:each="c : ${r.donationsByType}"><span th:text="${c.label}">type</span><strong th:text="${c.count}">0</strong></li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Top providers</h3>
+                <p class="hint">Donations that reached a recipient (completed).</p>
+                <p class="muted" th:if="${#lists.isEmpty(r.topProviders)}">None yet in this range.</p>
+                <ol class="count-list" th:unless="${#lists.isEmpty(r.topProviders)}">
+                    <li th:each="p : ${r.topProviders}"><span th:text="${p.name}">name</span><strong th:text="${p.count}">0</strong></li>
+                </ol>
+                <h3 class="report-subtitle">Top areas</h3>
+                <p class="muted" th:if="${#lists.isEmpty(r.topAreas)}">None yet in this range.</p>
+                <ol class="count-list" th:unless="${#lists.isEmpty(r.topAreas)}">
+                    <li th:each="a : ${r.topAreas}"><span th:text="${a.name}">area</span><strong th:text="${a.count}">0</strong></li>
+                </ol>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

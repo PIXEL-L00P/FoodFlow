@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--/* /about: what FoodFlow is (public). Its own page, because the home page sends logged-in users to their
+     dashboard, so a footer link to "/" would not show them anything about FoodFlow. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('About FoodFlow')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('about')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('About FoodFlow')}"></header>
+    <main class="content">
+        <h1>About FoodFlow</h1>
+        <p class="muted">FoodFlow connects businesses with surplus food to verified organizations that can collect
+           and share it, before the food goes to waste.</p>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>Why FoodFlow exists</h3>
+                <p class="small-text">Restaurants, caterers, hotels and events often have cooked food left over that is
+                   still safe to eat, while charities and shelters struggle to find food in time. Cooked food stays safe
+                   only for a few hours, and arranging a pickup by phone is slow. FoodFlow puts the surplus food, the
+                   pickup times and every step after that in one place.</p>
+            </div>
+            <div class="card">
+                <h3>Who uses it</h3>
+                <ul class="small-text">
+                    <li><strong>Food providers</strong>: restaurants, hotels, cafés, caterers, event organizers and
+                        volunteers post surplus food with its expiry time and a pickup window.</li>
+                    <li><strong>Recipient organizations</strong>: NGOs, community organizations and volunteers search by
+                        area and food type, claim food and collect it.</li>
+                    <li><strong>The FoodFlow administrator team</strong> checks only the accounts and donations the
+                        system flags, verifies distribution proofs and settles disputes.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Safe and fair by design</h3>
+                <ul class="small-text">
+                    <li>The system decides from the expiry time whether food can still be donated.</li>
+                    <li>Accounts are verified; phone numbers are shared only after a claim is approved.</li>
+                    <li>Both sides confirm the pickup, and the recipient records the condition of the food.</li>
+                    <li>Clear, published rules and negative marks keep everyone reliable.</li>
+                </ul>
+                <p class="small-text"><a th:href="@{/rules}">Read the platform rules</a></p>
+            </div>
+            <div class="card">
+                <h3>Recognition and impact</h3>
+                <ul class="small-text">
+                    <li>Providers receive a certificate for every completed donation.</li>
+                    <li>Organizations build a reputation with verified distribution reports and ratings.</li>
+                    <li>Organizations can create impact reports for any period.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Questions?</h3>
+            <p class="small-text">The FoodFlow administrator team is happy to help:
+                <a th:href="@{/contact}">Contact us</a>.</p>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

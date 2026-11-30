@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--/*
+  /rules/recipient: the rules for recipient organizations (public; linked from the register form and the sidebar).
+  Every number comes from "r" (RulesNumbers = EligibilityRuleService + PlatformRules), so this page always
+  matches what the system really does.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Rules for recipients')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('rules')}"></aside>
+<div class="main">
+    <header th:replace="~{layout :: topbar('Platform rules')}"></header>
+    <main class="content rules-page">
+        <a class="back-link" th:href="@{/rules}">&larr; Platform rules</a>
+        <h1>Rules for recipients</h1>
+        <p class="muted">These rules make sure donated food is collected safely, on time, and reaches the people who need it.</p>
+
+        <div class="rules-layout">
+        <!--/* Plain links to the section ids below (the browser scrolls there itself). First in the HTML, so on
+               phones it sits above the rules; CSS puts it on the right on wide screens. */-->
+        <nav class="card rules-toc">
+            <h3>On this page</h3>
+            <ul>
+                <li><a href="#claims">Finding and claiming food</a></li>
+                <li><a href="#pickup">Pickup, inspection and distribution</a></li>
+                <li><a href="#cancelling">Cancelling</a></li>
+                <li><a href="#marks">Negative marks</a></li>
+                <li><a href="#problems">Problems and your account</a></li>
+            </ul>
+        </nav>
+        <div class="rules-text">
+
+        <section class="card" id="claims">
+            <h3>1. Finding and claiming food</h3>
+            <ul>
+                <li th:text="|You see donations that are available and have more than ${r.minimumHours} hours left before they expire. Filter by area and food type.|">rule</li>
+                <li>You always claim the whole donation, and only one claim can wait at a time.</li>
+                <li>Choose a pickup time inside the provider's window, before the food expires.</li>
+                <li>A time outside the window is possible only if you tick "This is urgent" and write the reason (for example "Shelter dinner at 6 PM, 40 children").</li>
+                <li th:text="|The provider answers within ${r.providerAnswerHours} hour (or before your pickup time). If not, the claim is cancelled automatically, with no mark for you.|">rule</li>
+                <li>After approval, you and the provider can see each other's phone number.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="pickup">
+            <h3>2. Pickup, inspection and distribution</h3>
+            <ul>
+                <li th:text="|Both you and the provider confirm the pickup. The button works from the scheduled pickup time until ${r.confirmationHours} hours after it.|">rule</li>
+                <li th:text="|Record the food inspection (the condition of the food) within ${r.inspectionHours} hours after pickup. Otherwise the system completes the claim by itself and counts a missed inspection.|">rule</li>
+                <li>Upload a photo as distribution proof. An administrator checks it: a verified proof raises your reputation, a rejected one gives a negative mark.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="cancelling">
+            <h3>3. Cancelling</h3>
+            <ul>
+                <li>Cancelling a claim that is still waiting is always free.</li>
+                <li>Cancelling a claim the provider already approved counts (see the marks below), because the provider kept the food for you.</li>
+            </ul>
+        </section>
+
+        <section class="card" id="marks">
+            <h3>4. Negative marks</h3>
+            <p class="muted" th:text="|Everything is counted over the last ${r.windowDays} days. Each mark is one whole mark (−1). You can always see your counters on My profile.|">window</p>
+            <table class="table rules-table">
+                <thead><tr><th>What happened</th><th>Negative mark</th></tr></thead>
+                <tbody>
+                <tr><td>Cancelling an approved claim</td>
+                    <td th:text="|The first ${r.freeCancelledApproved} are free; from the ${r.fromThe(r.freeCancelledApproved)} on, −1 each|">rule</td></tr>
+                <tr><td>You didn't confirm a pickup (whether or not the provider did)</td>
+                    <td th:text="|The first ${r.freeMissedConfirmations} are free; from the ${r.fromThe(r.freeMissedConfirmations)} on, −1 each|">rule</td></tr>
+                <tr><td>A missed food inspection</td>
+                    <td th:text="|The first ${r.freeMissedInspections} are free; from the ${r.fromThe(r.freeMissedInspections)} on, −1 each|">rule</td></tr>
+                <tr><td>A rejected distribution proof</td>
+                    <td>−1 every time</td></tr>
+                <tr><td>Not collecting the food although the claim says so (no-show)</td>
+                    <td>Decided by an administrator in a dispute</td></tr>
+                </tbody>
+            </table>
+            <p class="hint">An administrator may also add or remove a mark, always with a written reason you can read in
+               your notifications.</p>
+        </section>
+
+        <section class="card" id="problems">
+            <h3>5. Problems and your account</h3>
+            <ul>
+                <li>If something goes wrong with a claim, either side can report a dispute. An administrator reads both sides and decides.</li>
+                <li>An administrator can suspend an account that breaks these rules. You will always see the reason.</li>
+                <li>Every active account has a public profile that logged-in users open by clicking its name: name, category, member since, activity, completed donations or pickups, penalized missed pickup confirmations and ratings. Your phone and email appear there only if you choose so on My profile.</li>
+                <li>After a completed claim, you and the other side can rate each other once (1 to 5 stars). A rating can't be changed.</li>
+            </ul>
+        </section>
+        </div>
+        </div>
+    </main>
+    <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>
