@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--/* The recipient's distributions. Data comes from DistributionController. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Distribution reports')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('distribution')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Distribution reports')}"></header>
+  <main class="content">
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+
+    <p class="muted">After you distribute the food, submit a report and upload a photo as proof.</p>
+
+    <h3>Ready to report</h3>
+    <div class="card" th:if="${#lists.isEmpty(ready)}">
+      <p>When a claim is completed, it will appear here. You can then submit your distribution report and proof photo.</p>
+    </div>
+    <div class="card table-card" th:unless="${#lists.isEmpty(ready)}">
+      <table class="table">
+        <thead><tr><th>Food</th><th>Quantity</th><th>Provider</th><th>Received</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${ready}">
+            <td th:text="${r.foodName}">Food</td>
+            <td th:text="${r.quantity}">Quantity</td>
+            <td th:text="${r.providerName}">Provider</td>
+            <td th:text="${r.receivedAt}">Time</td>
+            <td><a class="btn btn-primary" th:href="@{/recipient/distribution/{id}(id=${r.claimId})}">Submit report &amp; proof</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Submitted reports</h3>
+    <div class="card" th:if="${#lists.isEmpty(recorded)}">
+      <p>No distribution reported yet.</p>
+    </div>
+    <div class="card table-card" th:unless="${#lists.isEmpty(recorded)}">
+      <table class="table">
+        <thead><tr><th>Food</th><th>Given out</th><th>People</th><th>Quantity</th><th>Photo check</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${recorded}">
+            <td th:text="${d.foodName}">Food</td>
+            <td th:text="${d.distributionTime}">Time</td>
+            <td th:text="${d.peopleServed}">0</td>
+            <td th:text="${d.quantity}">Quantity</td>
+            <td>
+              <span class="badge" th:classappend="${d.proofBadge}" th:text="${d.proofLabel}">Status</span>
+              <div class="hint" th:if="${d.proofReason != null}" th:text="${d.proofReason}">Reason</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

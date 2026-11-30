@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--/* Administrators check distribution proofs. Data comes from AdminProofController. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Distribution proofs')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('proofs')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Distribution proofs')}"></header>
+  <main class="content">
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+    <div th:replace="~{auth/fragments :: formError}"></div>
+
+    <p class="muted">Check each photo against what the organization reported. A verified proof raises the
+       organization's reputation; a rejected one adds a negative mark and needs a reason.
+       This never changes the provider's certificate.</p>
+
+    <div class="card" th:if="${#lists.isEmpty(proofs)}">
+      <p>No proofs are waiting for a check.</p>
+    </div>
+
+    <div class="card" th:each="p : ${proofs}">
+      <h3 class="card-title" th:text="${p.foodName} + ' (donated: ' + ${p.quantityDonated} + ')'">Food</h3>
+      <p class="muted">
+        Reported by <strong th:text="${p.recipientName}">Organization</strong>
+        · reputation <span th:text="${p.reputationScore}">0</span>,
+        negative marks <span th:text="${p.negativeMarkCount}">0</span>
+      </p>
+      <dl class="details">
+        <dt>Given out</dt><dd th:text="${p.distributionTime}">Time</dd>
+        <dt>People served</dt><dd th:text="${p.peopleServed}">0</dd>
+        <dt>Quantity given out</dt><dd th:text="${p.quantityDistributed}">Quantity</dd>
+        <dt th:if="${p.notes != null}">Note</dt>
+        <dd th:if="${p.notes != null}" th:text="${p.notes}">Note</dd>
+        <dt>Uploaded</dt><dd th:text="${p.uploadedAt}">Time</dd>
+      </dl>
+
+      <!--/* The photo: an image tag whose address is the photo URL (no JavaScript). Click it to open it full size. */-->
+      <p>
+        <a th:href="@{/admin/proofs/{id}/photo(id=${p.proofId})}" target="_blank">
+          <img th:src="@{/admin/proofs/{id}/photo(id=${p.proofId})}" alt="Proof photo" width="320">
+        </a>
+      </p>
+
+      <!--/* Two buttons, one form: each button sends the form to its own address (formaction, plain HTML).
+             The reason box is needed only for Reject; the server refuses a Reject without a reason. */-->
+      <form method="post" th:action="@{/admin/proofs/{id}/verify(id=${p.proofId})}">
+        <div class="form-group">
+          <label th:for="'reason-' + ${p.proofId}">Reason (required to reject)</label>
+          <input type="text" name="reason" maxlength="500" th:id="'reason-' + ${p.proofId}"
+                 placeholder="e.g. The photo does not show the food being given out">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Verify</button>
+          <button type="submit" class="btn btn-danger"
+                  th:formaction="@{/admin/proofs/{id}/reject(id=${p.proofId})}">Reject</button>
+        </div>
+      </form>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

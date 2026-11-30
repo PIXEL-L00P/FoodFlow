@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--/* Generate an impact report + the list of my reports. Data: ImpactReportController. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Impact report')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('impact')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Impact report')}"></header>
+  <main class="content">
+
+    <div class="card">
+      <h3>Generate a report</h3>
+      <p class="muted">Choose a date range. The report adds up the distributions you reported inside it.</p>
+      <div th:replace="~{auth/fragments :: formError}"></div>
+      <form method="post" th:action="@{/recipient/impact-report}" th:object="${form}" novalidate>
+        <div class="form-row">
+          <div th:replace="~{auth/fragments :: textField('startDate', 'From (first day)', null, 'date')}"></div>
+          <div th:replace="~{auth/fragments :: textField('endDate', 'To (last day)', null, 'date')}"></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Generate report</button>
+        </div>
+      </form>
+    </div>
+
+    <h3>My reports</h3>
+    <div class="card" th:if="${#lists.isEmpty(reports)}">
+      <p>You have not generated a report yet.</p>
+    </div>
+    <div class="card table-card" th:unless="${#lists.isEmpty(reports)}">
+      <table class="table">
+        <thead><tr><th>Period</th><th>Distributions</th><th>People served</th><th>Quantity</th><th>Generated</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${reports}">
+            <td th:text="${r.period}">Period</td>
+            <td th:text="${r.distributionCount}">0</td>
+            <td th:text="${r.totalPeopleServed}">0</td>
+            <td th:text="${r.quantitySummary}">Quantity</td>
+            <td th:text="${r.generatedAt}">Time</td>
+            <td><a class="btn btn-outline" th:href="@{/recipient/impact-report/{id}(id=${r.id})}">Open</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--/* One impact report. Data comes from ImpactReportController.view. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Impact report')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('impact')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Impact report')}"></header>
+  <main class="content">
+
+    <div class="card">
+      <h2 class="card-title" th:text="${report.organizationName}">Organization</h2>
+      <p class="muted" th:text="${report.period} + ' · generated ' + ${report.generatedAt}">Period</p>
+      <dl class="details">
+        <dt>Distributions</dt><dd th:text="${report.distributionCount}">0</dd>
+        <dt>People served</dt><dd th:text="${report.totalPeopleServed}">0</dd>
+        <dt>Food given out</dt><dd th:text="${report.quantitySummary}">Quantity</dd>
+      </dl>
+      <!--/* A plain link: the browser downloads the CSV file (opens in Excel). */-->
+      <a class="btn btn-primary" th:href="@{/recipient/impact-report/{id}/export.csv(id=${report.id})}">Download CSV</a>
+      <a class="btn btn-outline" th:href="@{/recipient/impact-report}">Back</a>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(report.lines)}">
+      <p>No distributions were reported in this period.</p>
+    </div>
+    <div class="card table-card" th:unless="${#lists.isEmpty(report.lines)}">
+      <table class="table">
+        <thead><tr><th>Food</th><th>Provider</th><th>Given out</th><th>People</th><th>Quantity</th><th>Photo check</th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${report.lines}">
+            <td th:text="${l.foodName}">Food</td>
+            <td th:text="${l.providerName}">Provider</td>
+            <td th:text="${l.distributedAt}">Time</td>
+            <td th:text="${l.peopleServed}">0</td>
+            <td th:text="${l.quantity}">Quantity</td>
+            <td th:text="${l.proofStatus}">Status</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

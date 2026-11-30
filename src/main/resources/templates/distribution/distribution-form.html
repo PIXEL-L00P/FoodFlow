@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--/* Report how the food was given out + upload the proof photo. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Report distribution')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('distribution')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Report distribution')}"></header>
+  <main class="content">
+
+    <div class="card">
+      <h2 class="card-title" th:text="${claim.foodName}">Food</h2>
+      <p class="muted" th:text="${claim.quantity} + ' · from ' + ${claim.otherName}">Quantity</p>
+    </div>
+
+    <div class="card">
+      <h3>How was the food given out?</h3>
+      <div th:replace="~{auth/fragments :: formError}"></div>
+      <!--/* multipart/form-data: needed so the browser can send the photo together with the text fields. */-->
+      <form method="post" th:action="@{/recipient/distribution/{id}(id=${claim.id})}" th:object="${form}"
+            enctype="multipart/form-data" novalidate>
+
+        <div th:replace="~{auth/fragments :: textField('distributionTime', 'When was it given out?', null, 'datetime-local')}"></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="peopleServed">People who received food</label>
+            <input id="peopleServed" type="number" min="1" th:field="*{peopleServed}"
+                   th:classappend="${#fields.hasErrors('peopleServed')} ? 'input-error'">
+            <div class="field-error" th:if="${#fields.hasErrors('peopleServed')}" th:errors="*{peopleServed}">Error</div>
+          </div>
+          <div class="form-group">
+            <label for="quantityDistributed">Quantity given out</label>
+            <!--/* step="any": lets the box accept decimals like 2.5 kg. */-->
+            <input id="quantityDistributed" type="number" step="any" min="0" th:field="*{quantityDistributed}"
+                   th:classappend="${#fields.hasErrors('quantityDistributed')} ? 'input-error'">
+            <div class="hint" th:text="'Donated: ' + ${claim.quantity}">Donated</div>
+            <div class="field-error" th:if="${#fields.hasErrors('quantityDistributed')}" th:errors="*{quantityDistributed}">Error</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Note <span class="optional">(optional)</span></label>
+          <textarea id="notes" th:field="*{notes}" rows="3" maxlength="500"
+                    placeholder="e.g. Served at the shelter dinner"
+                    th:classappend="${#fields.hasErrors('notes')} ? 'input-error'"></textarea>
+          <div class="field-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">Error</div>
+        </div>
+
+        <!--/* The proof photo. A file input cannot be refilled after an error, so choose it again if needed. */-->
+        <div class="form-group">
+          <label for="proof">Proof photo</label>
+          <input type="file" id="proof" name="proof" accept=".jpg,.jpeg,.png"
+                 th:classappend="${proofError} ? 'input-error'">
+          <div class="hint">A photo of the food being given out. JPG or PNG, at most 5 MB. An administrator will check it.</div>
+          <div class="field-error" th:if="${proofError}" th:text="${proofError}">Error</div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <a class="btn btn-outline" th:href="@{/recipient/distribution}">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

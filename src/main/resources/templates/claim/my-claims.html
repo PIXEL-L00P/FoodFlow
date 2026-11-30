@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--/* The recipient's claims. Data comes from RecipientClaimController. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('My claims')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('my-claims')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('My claims')}"></header>
+  <main class="content">
+
+    <!--/* One-time messages (flash attributes) after sending or cancelling a claim. */-->
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+    <div th:replace="~{auth/fragments :: formError}"></div>
+
+    <div class="card" th:if="${#lists.isEmpty(claims)}">
+      <p>You have not claimed any donation yet.</p>
+      <a class="btn btn-primary" th:href="@{/donations}">Find donations</a>
+    </div>
+
+    <div class="card table-card" th:unless="${#lists.isEmpty(claims)}">
+      <table class="table">
+        <thead>
+          <tr><th>Food</th><th>Provider</th><th>Your pickup time</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${claims}">
+            <td th:text="${c.foodName}">Food</td>
+            <td th:text="${c.providerName}">Provider</td>
+            <td>
+              <span th:text="${c.pickupTime}">Time</span>
+            </td>
+            <td>
+              <span class="badge" th:classappend="${c.badgeClass}" th:text="${c.statusLabel}">Status</span>
+              <!--/* The provider's rejection reason, or the cancel reason. */-->
+              <div class="hint" th:if="${c.statusReason != null}" th:text="${c.statusReason}">Reason</div>
+            </td>
+            <td>
+              <a class="btn btn-outline" th:href="@{/claims/{id}(id=${c.id})}">View</a>
+              <form method="post" th:if="${c.canCancel}" th:action="@{/recipient/claims/{id}/cancel(id=${c.id})}">
+                <button type="submit" class="btn btn-outline">Cancel claim</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--/* Recipient claims a donation. Data comes from ClaimController. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Claim donation')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('donations')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Claim donation')}"></header>
+  <main class="content">
+
+    <div class="card">
+      <h2 class="card-title" th:text="${donation.foodName}">Food</h2>
+      <p class="muted" th:text="${donation.foodType} + ' · ' + ${donation.quantity} + ' · ' + ${donation.area}">Type</p>
+      <dl class="details">
+        <dt>Provided by</dt><dd th:text="${donation.providerName}">Provider</dd>
+        <dt>Pickup place</dt><dd th:text="${donation.pickupLocation}">Place</dd>
+        <dt>Pickup window</dt><dd th:text="${donation.pickupWindow}">Window</dd>
+        <dt>Expires</dt><dd th:text="${donation.expiry}">Expiry</dd>
+      </dl>
+    </div>
+
+    <div class="card" th:if="${blocked}">
+      <div class="alert alert-info" th:text="${blocked}">Blocked</div>
+      <a class="btn btn-outline" th:href="@{/donations}">Back to search</a>
+    </div>
+
+    <div class="card" th:unless="${blocked}">
+      <h3>Your pickup</h3>
+      <div th:replace="~{auth/fragments :: formError}"></div>
+      <!--/* No JavaScript: the date-time picker is plain HTML. */-->
+      <form method="post" th:action="@{/donations/{id}/claim(id=${donation.id})}" th:object="${form}" novalidate>
+        <div th:replace="~{auth/fragments :: textField('pickupTime', 'Pickup date and time',
+            'Choose a time inside the pickup window shown above.', 'datetime-local')}"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Send claim</button>
+          <a class="btn btn-outline" th:href="@{/donations/{id}(id=${donation.id})}">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

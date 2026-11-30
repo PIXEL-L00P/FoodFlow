@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--/* One claim, for its recipient or its provider. Data comes from ClaimPageController. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Claim')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar(${claim.viewerIsProvider} ? 'provider-claims' : 'my-claims')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Claim')}"></header>
+  <main class="content">
+
+    <!--/* One-time messages (flash attributes) after recording a pickup. */-->
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+    <div th:replace="~{auth/fragments :: formError}"></div>
+
+    <div class="card">
+      <span class="badge" th:classappend="${claim.badgeClass}" th:text="${claim.statusLabel}">Status</span>
+      <h2 class="card-title" th:text="${claim.foodName}">Food</h2>
+      <p class="muted" th:text="${claim.quantity}">Quantity</p>
+      <div class="alert alert-error" th:if="${claim.statusReason != null}" th:text="${claim.statusReason}">Reason</div>
+
+      <dl class="details">
+        <dt>Pickup time</dt><dd th:text="${claim.pickupTime}">Time</dd>
+        <dt>Pickup window</dt><dd th:text="${claim.pickupWindow}">Window</dd>
+        <dt>Pickup place</dt><dd th:text="${claim.pickupLocation}">Place</dd>
+        <dt th:if="${claim.collectedAt != null}">Collected at</dt>
+        <dd th:if="${claim.collectedAt != null}" th:text="${claim.collectedAt}">Time</dd>
+        <dt th:if="${claim.confirmationText != null}">Pickup confirmation</dt>
+        <dd th:if="${claim.confirmationText != null}" th:text="${claim.confirmationText}">Confirmed</dd>
+      </dl>
+
+      <!--/* BOTH sides have this button. It shows for the side that has not confirmed yet, until 24 hours
+             after the scheduled pickup time. The first confirmation makes the claim COLLECTED. */-->
+      <!--/* Before the pickup time the button is hidden and this hint says when it opens. */-->
+      <p class="hint" th:if="${claim.confirmOpensAt != null}"
+         th:text="'Confirm pickup opens at the scheduled pickup time: ' + ${claim.confirmOpensAt} + '.'">Opens at</p>
+      <form method="post" th:if="${claim.canConfirmPickup}" th:action="@{/claims/{id}/confirm-pickup(id=${claim.id})}">
+        <button type="submit" class="btn btn-primary">Confirm pickup (food handed over)</button>
+      </form>
+
+      <!--/* After the pickup, the RECIPIENT checks the food; saving that completes the claim. */-->
+      <!--/* The PROVIDER can cancel the donation after approving, but only with a reason, and it costs a mark. */-->
+      <form method="post" th:if="${claim.canCancelByProvider}" th:action="@{/claims/{id}/cancel-by-provider(id=${claim.id})}">
+        <div class="form-group">
+          <label for="cancelReason">Cancel the donation (the organization will see your reason)</label>
+          <input type="text" id="cancelReason" name="reason" maxlength="300" placeholder="e.g. The food was spoiled">
+          <div class="hint">Cancelling after you approved a claim counts as a negative mark. The food is not put back on the list.</div>
+        </div>
+        <button type="submit" class="btn btn-danger">Cancel the donation</button>
+      </form>
+
+      <p class="hint" th:if="${claim.inspectDeadline != null}"
+         th:text="'Record the food inspection before ' + ${claim.inspectDeadline} + '. After that the system completes the claim by itself and it counts as a missed inspection.'">Deadline</p>
+      <a class="btn btn-primary" th:if="${claim.canInspect}"
+         th:href="@{/recipient/claims/{id}/inspection(id=${claim.id})}">Record food inspection</a>
+
+      <!--/* After the claim is completed, the recipient reports how the food was given out + a proof photo. */-->
+      <a class="btn btn-primary" th:if="${claim.canDistribute}"
+         th:href="@{/recipient/distribution/{id}(id=${claim.id})}">Submit report &amp; proof</a>
+    </div>
+
+    <div class="card">
+      <h3 th:text="${claim.otherLabel}">Provider</h3>
+      <dl class="details">
+        <dt>Name</dt><dd th:text="${claim.otherName}">Name</dd>
+        <!--/* contactPhone is null (not sent) until the claim is approved: nothing to hide here, it is just absent. */-->
+        <dt th:if="${claim.contactPhone != null}">Contact person</dt>
+        <dd th:if="${claim.contactPhone != null}" th:text="${claim.contactPerson}">Person</dd>
+        <dt th:if="${claim.contactPhone != null}">Phone</dt>
+        <dd th:if="${claim.contactPhone != null}" th:text="${claim.contactPhone}">Phone</dd>
+      </dl>
+      <p class="hint" th:if="${claim.contactPhone == null}">
+        The phone number is shown here once the claim is approved, so you can talk directly.
+      </p>
+      <!--/* Dispute page: a problem with this claim (e.g. the food was not handed over). */-->
+      <a class="btn btn-outline" th:href="@{/disputes/new(claimId=${claim.id})}">Report a problem</a>
+      <a class="btn btn-outline" th:href="${claim.viewerIsProvider} ? @{/provider/claims} : @{/recipient/claims}">Back</a>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

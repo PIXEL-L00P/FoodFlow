@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--/* One donation's details. Data comes from SearchController.details. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Donation details')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('donations')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Donation details')}"></header>
+  <main class="content">
+
+    <div class="card">
+      <span class="badge badge-success">Available</span>
+      <h2 class="card-title" th:text="${donation.foodName}">Food</h2>
+      <p class="muted" th:text="${donation.foodType} + ' · ' + ${donation.quantity}">Type · Quantity</p>
+
+      <!--/* A <dl> details list (class "details" exists in app.css). Optional rows are hidden
+             with th:if when the provider left them empty. */-->
+      <dl class="details">
+        <dt>Provided by</dt>
+        <dd><span th:text="${donation.providerName}">Provider</span>
+            <span class="badge" th:classappend="${donation.activityBadge}" th:text="${donation.activityLabel}">Active</span></dd>
+        <dt>Area</dt><dd th:text="${donation.area}">Area</dd>
+        <dt>Pickup place</dt><dd th:text="${donation.pickupLocation}">Place</dd>
+        <dt>Pickup window</dt><dd th:text="${donation.pickupWindow}">Window</dd>
+        <dt>Expires</dt><dd th:text="${donation.expiry}">Expiry</dd>
+        <dt th:if="${donation.preparedAt != null}">Prepared</dt>
+        <dd th:if="${donation.preparedAt != null}" th:text="${donation.preparedAt}">Time</dd>
+        <dt th:if="${donation.packagingDetails != null}">Packaging</dt>
+        <dd th:if="${donation.packagingDetails != null}" th:text="${donation.packagingDetails}">Packaging</dd>
+        <dt th:if="${donation.handlingDetails != null}">Handling</dt>
+        <dd th:if="${donation.handlingDetails != null}" th:text="${donation.handlingDetails}">Handling</dd>
+      </dl>
+
+      <p class="hint">The provider's phone number is shown after your claim is approved.</p>
+      <a class="btn btn-outline" th:href="@{/donations}">Back to search</a>
+      <a class="btn btn-primary" th:href="@{/donations/{id}/claim(id=${donation.id})}">Claim this donation</a>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

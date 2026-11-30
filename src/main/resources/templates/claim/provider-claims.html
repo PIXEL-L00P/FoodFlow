@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--/* The provider's claims to review. Data comes from ProviderClaimController. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Claims to review')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('provider-claims')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Claims to review')}"></header>
+  <main class="content">
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+    <div th:replace="~{auth/fragments :: formError}"></div>
+
+    <div class="card" th:if="${#lists.isEmpty(claims)}">
+      <p>No claims are waiting for your decision.</p>
+    </div>
+
+    <!--/* One card per claim.
+           Phone numbers are NOT shown here: they appear only after a claim is approved. */-->
+    <div class="card" th:each="c : ${claims}">
+      <h3 class="card-title" th:text="${c.foodName} + ' (' + ${c.quantity} + ')'">Food</h3>
+      <p class="muted">
+        Requested by <strong th:text="${c.recipientName}">Organization</strong>
+        <span class="badge" th:classappend="${c.activityBadge}" th:text="${c.activityLabel}">Active</span>
+      </p>
+      <dl class="details">
+        <dt>Their pickup time</dt><dd th:text="${c.pickupTime}">Time</dd>
+        <dt>Your pickup window</dt><dd th:text="${c.pickupWindow}">Window</dd>
+      </dl>
+
+      <!--/* Two buttons, one form: each button sends the form to its own address (formaction, plain HTML).
+             The reason box is needed only for Reject; the server refuses a Reject without a reason. */-->
+      <form method="post" th:action="@{/provider/claims/{id}/approve(id=${c.id})}">
+        <div class="form-group">
+          <label th:for="'reason-' + ${c.id}">Reason (required to reject)</label>
+          <input type="text" name="reason" maxlength="500" th:id="'reason-' + ${c.id}"
+                 placeholder="e.g. The food is already promised to someone else">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Approve</button>
+          <button type="submit" class="btn btn-danger"
+                  th:formaction="@{/provider/claims/{id}/reject(id=${c.id})}">Reject</button>
+        </div>
+      </form>
+    </div>
+
+    <h3 th:unless="${#lists.isEmpty(approved)}">Approved claims</h3>
+    <div class="card table-card" th:unless="${#lists.isEmpty(approved)}">
+      <table class="table">
+        <thead>
+          <tr><th>Food</th><th>Organization</th><th>Pickup time</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="a : ${approved}">
+            <td th:text="${a.foodName}">Food</td>
+            <td th:text="${a.recipientName}">Organization</td>
+            <td th:text="${a.pickupTime}">Time</td>
+            <td><a class="btn btn-outline" th:href="@{/claims/{id}(id=${a.id})}">View and contact</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>

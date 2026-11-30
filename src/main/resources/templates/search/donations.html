@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--/* Recipients' "Find donations" page. Data comes from SearchController. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Find donations')}"></head>
+<body>
+<aside th:replace="~{layout :: sidebar('donations')}"></aside>
+<div class="main">
+  <header th:replace="~{layout :: topbar('Find donations')}"></header>
+  <main class="content">
+
+    <!--/* One-time message after sending a claim (flash attribute from ClaimController). */-->
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">Done</div>
+
+    <!--/* method="get": the filters go into the URL, so a search can be refreshed or bookmarked. */-->
+    <form class="card grid grid-3" method="get" th:action="@{/donations}">
+      <div class="form-group">
+        <label for="area">Area</label>
+        <input id="area" name="area" type="text" th:value="${area}" placeholder="e.g. Dhanmondi">
+      </div>
+      <div class="form-group">
+        <label for="foodType">Food type</label>
+        <!--/* One <option> per FoodType. The value is the constant (BAKERY), the text is its label.
+               th:selected keeps the user's choice selected after the search. */-->
+        <select id="foodType" name="foodType">
+          <option value="">All types</option>
+          <option th:each="type : ${foodTypes}"
+                  th:value="${type}"
+                  th:text="${type.label}"
+                  th:selected="${type == foodType}">Type</option>
+        </select>
+      </div>
+      <div class="form-group search-actions">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a class="btn btn-outline" th:href="@{/donations}">Clear</a>
+      </div>
+    </form>
+
+    <p class="muted results-count"
+       th:text="${#lists.size(donations)} + ' donation(s) available'">0 donation(s) available</p>
+
+    <div class="card" th:if="${#lists.isEmpty(donations)}">
+      <p>No donations found. Try a different area or food type, or check back later.</p>
+    </div>
+
+    <div class="grid grid-3" th:unless="${#lists.isEmpty(donations)}">
+      <div class="card" th:each="d : ${donations}">
+        <span class="badge badge-success">Available</span>
+        <!--/* Someone already sent a claim that is waiting for the provider: it may become free again. */-->
+        <span class="badge badge-warning" th:if="${d.requested}">Requested</span>
+        <h3 class="card-title" th:text="${d.foodName}">Food</h3>
+        <p class="muted" th:text="${d.foodType} + ' · ' + ${d.quantity}">Type · Quantity</p>
+        <p>Area: <span th:text="${d.area}">Area</span><br>
+           By: <span th:text="${d.providerName}">Provider</span>
+           <span class="badge" th:classappend="${d.activityBadge}" th:text="${d.activityLabel}">Active</span><br>
+           Pickup: <span th:text="${d.pickupWindow}">Window</span><br>
+           Expires: <span th:text="${d.expiry}">Expiry</span></p>
+        <a class="btn btn-primary" th:href="@{/donations/{id}(id=${d.id})}">View details</a>
+      </div>
+    </div>
+
+  </main>
+  <footer th:replace="~{layout :: footer}"></footer>
+</div>
+</body>
+</html>
