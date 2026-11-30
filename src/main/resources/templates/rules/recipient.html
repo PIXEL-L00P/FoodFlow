@@ -35,8 +35,7 @@
             <ul>
                 <li th:text="|You see donations that are available and have more than ${r.minimumHours} hours left before they expire. Filter by area and food type.|">rule</li>
                 <li>You always claim the whole donation, and only one claim can wait at a time.</li>
-                <li>Choose a pickup time inside the provider's window, before the food expires.</li>
-                <li>A time outside the window is possible only if you tick "This is urgent" and write the reason (for example "Shelter dinner at 6 PM, 40 children").</li>
+                <li>Choose a pickup time inside the provider's pickup window, before the food expires.</li>
                 <li th:text="|The provider answers within ${r.providerAnswerHours} hour (or before your pickup time). If not, the claim is cancelled automatically, with no mark for you.|">rule</li>
                 <li>After approval, you and the provider can see each other's phone number.</li>
             </ul>

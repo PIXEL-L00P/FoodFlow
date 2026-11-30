@@ -21,8 +21,6 @@ import org.hibernate.type.SqlTypes;
  *
  * Main fields besides the links and times:
  * - statusReason           : e.g. the provider's rejection reason, or "The provider did not respond in time"
- * - urgent + urgentReason  : the "This is urgent" tick box and its short note, for a pickup time
- *                            OUTSIDE the provider's pickup window (still before expiry)
  * - status is an enum (ClaimStatus), not a String
  * The actions (submitClaim, approveClaim, markAsCollected, ...) live in ClaimService.
  *
@@ -75,17 +73,9 @@ public class DonationClaim {
     private String statusReason;
 
     // The pickup time the recipient chose. Normally inside the donation's pickup window;
-    // outside it only when urgent = true. Always before the donation's expiry time.
+    // and always before the donation's expiry time.
     @Column(nullable = false)
     private LocalDateTime pickupSchedule;
-
-    // The "This is urgent" tick box. A primitive boolean is never null: false unless ticked.
-    @Column(nullable = false)
-    private boolean urgent;
-
-    // Short note explaining the urgency, e.g. "Shelter dinner at 6 PM, 40 children". Required when urgent.
-    @Column(length = 300)
-    private String urgentReason;
 
     // When the pickup was recorded (claim becomes COLLECTED). Empty until then.
     private LocalDateTime collectionTime;
@@ -113,13 +103,11 @@ public class DonationClaim {
      * The status is not a parameter: ClaimService sets it (PENDING on submit).
      */
     public DonationClaim(FoodDonation donation, RecipientOrganization recipient, double requestedQuantity,
-                         LocalDateTime pickupSchedule, boolean urgent, String urgentReason) {
+                         LocalDateTime pickupSchedule) {
         this.donation = donation;
         this.recipient = recipient;
         this.requestedQuantity = requestedQuantity;
         this.pickupSchedule = pickupSchedule;
-        this.urgent = urgent;
-        this.urgentReason = urgentReason;
     }
 
     @PrePersist
@@ -148,12 +136,6 @@ public class DonationClaim {
 
     public LocalDateTime getPickupSchedule() { return pickupSchedule; }
     public void setPickupSchedule(LocalDateTime pickupSchedule) { this.pickupSchedule = pickupSchedule; }
-
-    public boolean isUrgent() { return urgent; }
-    public void setUrgent(boolean urgent) { this.urgent = urgent; }
-
-    public String getUrgentReason() { return urgentReason; }
-    public void setUrgentReason(String urgentReason) { this.urgentReason = urgentReason; }
 
     public LocalDateTime getCollectionTime() { return collectionTime; }
     public void setCollectionTime(LocalDateTime collectionTime) { this.collectionTime = collectionTime; }

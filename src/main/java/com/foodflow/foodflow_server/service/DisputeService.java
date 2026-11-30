@@ -264,8 +264,7 @@ public class DisputeService {
         list.add(new TimelineEntry(fmt(donation.getCreatedAt()), "Donation \"" + donation.getFoodName() + "\" posted"
                 + " (pickup " + fmt(donation.getPickupStartTime()) + " - " + fmt(donation.getPickupDeadline())
                 + ", expires " + fmt(donation.getExpiryTime()) + ")"));
-        list.add(new TimelineEntry(fmt(c.getClaimDate()), "Claim submitted for pickup at " + fmt(c.getPickupSchedule())
-                + (c.isUrgent() ? " (urgent: " + c.getUrgentReason() + ")" : "")));
+        list.add(new TimelineEntry(fmt(c.getClaimDate()), "Claim submitted for pickup at " + fmt(c.getPickupSchedule())));
         if (c.getCollectionTime() != null) {
             list.add(new TimelineEntry(fmt(c.getCollectionTime()), "Pickup recorded"));
         }

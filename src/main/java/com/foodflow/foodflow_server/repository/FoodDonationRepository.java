@@ -25,7 +25,7 @@ public interface FoodDonationRepository extends JpaRepository<FoodDonation, Long
     /**
      * For recipients' search: donations with this status that expire AFTER the given time.
      * Call it with AVAILABLE and (now + minimum hours from the eligibility rule), so donations with
-     * 2 hours or less left are hidden. Soonest-expiring first, so urgent food is seen first.
+     * 2 hours or less left are hidden. Soonest-expiring first, so food about to expire is seen first.
      */
     List<FoodDonation> findByStatusAndExpiryTimeAfterOrderByExpiryTimeAsc(DonationStatus status, LocalDateTime time);
 
