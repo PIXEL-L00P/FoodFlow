@@ -403,12 +403,20 @@ public class ClaimService {
         return null;
     }
 
-    /** Provider's approved claims (to open their claim page and see the recipient's phone). */
+    /**
+     * Provider's approved claims (to open their claim page and see the recipient's phone), plus the claims whose
+     * pickup the provider still has to confirm. The recipient's confirmation already makes a claim COLLECTED (and
+     * the inspection makes it COMPLETED), so listing only APPROVED ones would hide the provider's own button.
+     */
     @Transactional(readOnly = true)
     public List<ProviderClaimRow> listApprovedForProvider(Long providerId) {
         FoodProvider provider = findProvider(providerId);
-        return claimRepository.findByDonationProviderAndStatusOrderByPickupScheduleAsc(provider, ClaimStatus.APPROVED)
-                .stream().map(this::toProviderRow).toList();
+        return claimRepository.findByDonationProviderAndStatusInOrderByPickupScheduleAsc(provider, CONFIRMABLE)
+                .stream()
+                .filter(c -> c.getStatus() == ClaimStatus.APPROVED
+                        || (c.getProviderConfirmedAt() == null && !isPickupTooLate(c)))
+                .map(this::toProviderRow)
+                .toList();
     }
 
     // ===================== Provider side: review claims =====================

@@ -44,7 +44,7 @@
       </form>
     </div>
 
-    <h3 th:unless="${#lists.isEmpty(approved)}">Approved claims</h3>
+    <h3 th:unless="${#lists.isEmpty(approved)}">Approved claims and pickups to confirm</h3>
     <div class="card table-card" th:unless="${#lists.isEmpty(approved)}">
       <table class="table">
         <thead>

@@ -26,6 +26,10 @@ public interface DonationClaimRepository extends JpaRepository<DonationClaim, Lo
     /** Provider's "Claims to review" page: claims on that provider's donations with a status (e.g. PENDING). */
     List<DonationClaim> findByDonationProviderAndStatusOrderByPickupScheduleAsc(FoodProvider provider, ClaimStatus status);
 
+    /** The same for several statuses at once (the provider's list of claims that still need something). */
+    List<DonationClaim> findByDonationProviderAndStatusInOrderByPickupScheduleAsc(FoodProvider provider,
+                                                                                 Collection<ClaimStatus> statuses);
+
     /** All claims with one status (the 5-minute job reads the PENDING ones and checks each answer deadline). */
     List<DonationClaim> findByStatus(ClaimStatus status);
 
