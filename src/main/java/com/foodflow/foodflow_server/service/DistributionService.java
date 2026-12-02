@@ -109,8 +109,12 @@ public class DistributionService {
             problems.put("distributionTime", "Please choose when the food was given out");
         } else if (time.isAfter(LocalDateTime.now())) {
             problems.put("distributionTime", "The time cannot be in the future");
-        } else if (claim.getCollectionTime() != null && time.isBefore(claim.getCollectionTime())) {
-            problems.put("distributionTime", "The food cannot be given out before it was collected");
+        } else if (claim.getPickupSchedule() != null && time.isBefore(claim.getPickupSchedule())) {
+            // Why the pickup time and not collectionTime: collectionTime is the moment someone pressed
+            // "Confirm pickup", which can be hours or a day after the real handover. The food cannot be
+            // collected before the scheduled pickup time (the confirm button opens then), so that is the
+            // earliest it could have been given out.
+            problems.put("distributionTime", "The food cannot be given out before the pickup time");
         }
         if (form.getPeopleServed() == null || form.getPeopleServed() < 1) {
             problems.put("peopleServed", "Please enter how many people received food (at least 1)");

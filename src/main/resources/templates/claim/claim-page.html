@@ -22,7 +22,7 @@
         <dt>Pickup time</dt><dd th:text="${claim.pickupTime}">Time</dd>
         <dt>Pickup window</dt><dd th:text="${claim.pickupWindow}">Window</dd>
         <dt>Pickup place</dt><dd th:text="${claim.pickupLocation}">Place</dd>
-        <dt th:if="${claim.collectedAt != null}">Collected at</dt>
+        <dt th:if="${claim.collectedAt != null}">Confirmed at</dt>
         <dd th:if="${claim.collectedAt != null}" th:text="${claim.collectedAt}">Time</dd>
         <dt th:if="${claim.confirmationText != null}">Pickup confirmation</dt>
         <dd th:if="${claim.confirmationText != null}" th:text="${claim.confirmationText}">Confirmed</dd>
